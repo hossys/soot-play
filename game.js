@@ -39,7 +39,7 @@ const top = x => { let y = feet(x); for (const q of L.solids) if (x > q[0] && x 
 const feet = x => { let y = 2400; for (const q of L.ground) if (x > q[0] && x < q[1]) y = Math.min(y, q[2]); return y; };
 function enter(name, check = 0) { // rebuilds everything, so each try starts clean
   run++; S.name = name; L = LEVELS[name](); S.leave = 0; if (!GAME.sim) stage(name); if (L.wild) { L.tw = Math.ceil(L.w / 3); } S.check = check; S.fin = 0; S.intro = 0; S.free = 0; S.shake = 0; const x = L.checks[check] ?? L.checks[0], drop = L.fallFrom && !check;
-  Object.assign(P, { x, y: drop ? L.fallFrom : top(x), vx: 0, vy: 0, dir: 1, ground: !drop, coyote: 0, dist: 0, state: 'free', t: 0, heat: 0, dark: 0, push: 0, air: 0, cool: 0, squash: 0, on: null, low: false });
+  Object.assign(P, { x, y: drop ? L.fallFrom : top(x), vx: 0, vy: 0, dir: 1, ground: !drop, coyote: 0, dist: 0, state: 'free', t: 0, heat: 0, dark: 0, push: 0, air: 0, cool: 0, squash: 0, on: null, low: false, lk: 0 });
   (L.boxes ||= []).forEach(b => { b.st = 0; b.t = 0; b.top = feet(b.x + 5) - b.h; }); if (L.cart) { L.cart.st = 0; L.cart.top = 798; L.boxes.push(L.cart); }
   flakes = []; drops = []; moths = []; (L.lamps ||= []).forEach(l => { for (let i = 0; i < 7; i++) moths.push({ l, a: rnd(0, TAU), b: rnd(0, TAU), r: rnd(.5, 1.5) }); });
   for (const k of ['drops', 'pends', 'movers', 'rolls', 'wolves', 'winds', 'press', 'belts', 'thorns', 'planks', 'hooks', 'dogs', 'hang', 'steam', 'crows', 'water', 'shelter', 'shafts', 'lows', 'hide', 'jets']) L[k] ||= [];
@@ -123,7 +123,7 @@ function step(dt) {
   let hum = 0; for (const l of L.lamps) hum = Math.max(hum, l.k * far(l.x, 700) ** 2); Snd.loop('gas_lamp_hiss', hum * .34); let st = 0; for (const j of L.steam || []) st = Math.max(st, j.k * far(j.x, 800) ** 2 * (j.block ? .25 : 1)); if (L.steam) Snd.loop('steam', st * .5, .06);
 }
 function cloth(dt) { // his scarf, the only colour that is alive
-  const st = P.state, s = scarf[0], sit = S.intro && S.intro.sit || S.fin && S.fin.sit, lean = Math.abs(P.vx) > 190 && P.ground ? 13 : P.push > .4 ? 19 : 3; s.x = P.x + P.dir * (sit ? -5 : P.low ? 14 : lean - 7); s.y = P.y - (sit ? 80 : P.low ? 50 : st === 'climb' ? 104 : 101 - (P.push > .4 ? 8 : 0)); dt = Math.min(dt, .03);
+  const st = P.state, s = scarf[0], sit = S.intro && S.intro.sit || S.fin && S.fin.sit, lean = Math.abs(P.vx) > 190 && P.ground ? 13 : P.push > .4 ? 19 : 3; P.lk = near(P.lk || 0, P.low ? 1 : 0, 15, dt); s.x = P.x + P.dir * (sit ? -5 : lerp(lean - 7, 14, P.lk)); s.y = P.y - (sit ? 80 : lerp( st === 'climb' ? 104 : 101 - (P.push > .4 ? 8 : 0), 50, P.lk)); dt = Math.min(dt, .03);
   for (let i = 1; i < scarf.length; i++) { const n = scarf[i], vx = (n.x - n.px) * .93, vy = (n.y - n.py) * .93; n.px = n.x; n.py = n.y; n.x += vx + (-26 - Math.sin(S.t * 2.3 + i * .5) * 60 - P.vx * .16) * dt * dt * 9; n.y += vy + (560 + Math.sin(S.t * 9 - i * 1.15) * (180 + Math.abs(P.vx) * 6.5) - Math.abs(P.vx) * .7) * dt * dt; }
   for (let k = 0; k < 5; k++) for (let i = 1; i < scarf.length; i++) { const a = scarf[i - 1], b = scarf[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, e = (d - 8.5) / d; if (i === 1) { b.x -= dx * e; b.y -= dy * e; } else { a.x += dx * e * .5; a.y += dy * e * .5; b.x -= dx * e * .5; b.y -= dy * e * .5; } if (b.y > P.y - 4 && P.ground) b.y = P.y - 4; }
 }
