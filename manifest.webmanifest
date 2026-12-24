@@ -1,7 +1,7 @@
 {
  "name": "Soot",
  "short_name": "Soot",
- "description": "A boy, his dog, and a hundred ways to die. A wordless adventure in shadow, played right in your browser.",
+ "description": "A boy, his dog, and two hundred ways to die. A wordless adventure in shadow, played right in your browser.",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",

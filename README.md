@@ -1,6 +1,6 @@
 # Soot
 
-A boy, his dog, and a hundred ways to die. A wordless adventure in shadow, played right in your browser.
+A boy, his dog, and two hundred ways to die. A wordless adventure in shadow, played right in your browser.
 
 **Play:** https://hossys.github.io/soot-play/
 
