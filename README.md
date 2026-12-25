@@ -1,4 +1,4 @@
-# Soot
+# Nerofumo
 
 A boy, his dog, and two hundred ways to die. A wordless adventure in shadow, played right in your browser.
 
