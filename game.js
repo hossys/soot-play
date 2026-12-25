@@ -17,18 +17,20 @@ const ready = n => SHARED.every(q => IMG[q]) && picks(n).every(q => IMG[q]) && p
 let kept = ''; function stage(n) { // what is needed here is fetched, what is behind him is let go; the next world comes when this one nears its end
   const next = ORDER[(ORDER.indexOf(n) + 1) % ORDER.length], soon = !PARTS[n] || cam.x > L.w * .72, keep = new Set([...SHARED, ...picks(n), ...parts(n, 1200, 2600), ...(soon ? picks(next) : [])]), key = [...keep].join(); if (key === kept) return; kept = key; for (const k in IMG) if (!keep.has(k)) delete IMG[k]; Promise.all([...SHARED, ...picks(n), ...parts(n, 0, 0)].map(get)).then(() => [...keep].forEach(get)); }
 const LOOPS = { ambience_wind: [.36, 12], suspense_drone: [.2, 12], gas_lamp_hiss: [0, 12], cart_roll: [0, 4], skitter: [0, 4], steam: [0, 4], wheels: [0, 4], flood: [0, 4], rain: [0, 4], ticks: [0, 4] };
-const Snd = { buf: {}, loops: {}, muted: !!recall('mute'),
+const MUSIC = ['ambience_wind', 'suspense_drone']; // what always plays in the background; everything else is an effect
+const Snd = { buf: {}, loops: {}, muted: false, vol: { music: 1, effects: 1, ...(recall('volume') || (recall('mute') ? { music: 0, effects: 0 } : {})) },
   start() {
     if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    this.ctx = new AC(); this.out = this.ctx.createGain(); this.out.gain.value = this.muted ? 0 : 1; this.out.connect(this.ctx.destination);
+    this.ctx = new AC(); this.out = this.ctx.createGain(); this.out.gain.value = this.muted ? 0 : 1; this.out.connect(this.ctx.destination); for (const k in this.vol) { const v = this[k] = this.ctx.createGain(); v.gain.value = this.vol[k] ** 1.6; v.connect(this.out); }
     [...Object.keys(LOOPS), ...'footstep_stone footstep_wood footstep_iron footstep_earth footstep_snow growl gust clock_bell dissolve wood_crack creak crash lamp_strike bark whimper caw splash stab rumble slam whistle squeak ice_crack'.split(' ')].forEach(async n => { try {
       const b = await (await fetch('assets/' + n + '.mp3' + FRESH)).arrayBuffer(); this.buf[n] = await new Promise((r, j) => this.ctx.decodeAudioData(b, r, j));
-      const L = LOOPS[n]; if (L) { const s = this.ctx.createBufferSource(), v = this.ctx.createGain(); s.buffer = this.buf[n]; s.loop = true; s.loopStart = .5; s.loopEnd = .5 + L[1]; v.gain.value = 0; v.gain.setTargetAtTime(L[0], this.ctx.currentTime, 1.2); s.connect(v).connect(this.out); s.start(0, .5); this.loops[n] = v; }
+      const L = LOOPS[n]; if (L) { const s = this.ctx.createBufferSource(), v = this.ctx.createGain(); s.buffer = this.buf[n]; s.loop = true; s.loopStart = .5; s.loopEnd = .5 + L[1]; v.gain.value = 0; v.gain.setTargetAtTime(L[0], this.ctx.currentTime, 1.2); s.connect(v).connect(MUSIC.includes(n) ? this.music : this.effects); s.start(0, .5); this.loops[n] = v; }
     } catch (e) { console.warn('Missing sound: ' + n); } });
   },
-  play(n, vol = 1, rate = 1) { if (!this.buf[n] || vol < .01) return; const s = this.ctx.createBufferSource(), v = this.ctx.createGain(); s.buffer = this.buf[n]; s.playbackRate.value = rate; v.gain.value = vol; s.connect(v).connect(this.out); s.start(); },
+  play(n, vol = 1, rate = 1) { if (!this.buf[n] || vol < .01) return; const s = this.ctx.createBufferSource(), v = this.ctx.createGain(); s.buffer = this.buf[n]; s.playbackRate.value = rate; v.gain.value = vol; s.connect(v).connect(this.effects); s.start(); },
   loop(n, v, k = .15) { const q = this.loops[n]; if (q) q.gain.setTargetAtTime(v, this.ctx.currentTime, k); },
-  mute(m) { this.muted = m; store('mute', m); if (this.out) this.out.gain.setTargetAtTime(m ? 0 : 1, this.ctx.currentTime, .05); }
+  level(k, v) { this.vol[k] = v; store('volume', this.vol); if (this[k]) this[k].gain.setTargetAtTime(v ** 1.6, this.ctx.currentTime, .05); },
+  mute(m) { this.muted = m; if (this.out) this.out.gain.setTargetAtTime(m ? 0 : 1, this.ctx.currentTime, .05); }
 };
 const far = (x, r = 1300) => clamp(1 - Math.abs(P.x - x) / r, 0, 1); // loudness by distance
 
@@ -86,7 +88,7 @@ app.addEventListener('pointerdown', e => { if (e.target.closest('button') || S.m
 app.addEventListener('pointermove', e => { const f = fingers[e.pointerId]; if (!f || !f.left) return; const el = $('#finger'); el.style.left = e.clientX + 'px'; el.style.top = e.clientY + 'px'; const dx = e.clientX - f.x; I.x = Math.abs(dx) < 11 ? 0 : Math.sign(dx); if (Math.abs(dx) > 58) f.x = e.clientX - Math.sign(dx) * 58;
   if (f.y - e.clientY > 46 && !f.up) { f.up = true; I.jump = true; I.hit = .14; } if (f.up && f.y - e.clientY < 20) { f.up = false; I.jump = false; } const dy = e.clientY - f.y; if (dy > 64) f.y = e.clientY - 64; if (dy > 40) I.low = f.low = true; else if (dy < 20 && f.low) I.low = f.low = false; });
 const lift = e => { const f = fingers[e.pointerId]; if (!f) return; delete fingers[e.pointerId]; if (f.left) { I.x = 0; I.low = false; } if (!f.left || f.up) I.jump = false; if (!Object.keys(fingers).length) $('#finger').style.opacity = 0; };
-app.addEventListener('pointerup', lift); app.addEventListener('pointercancel', lift); app.addEventListener('contextmenu', e => e.preventDefault()); app.addEventListener('touchstart', e => { if (!e.target.closest('button, .grid')) e.preventDefault(); }, { passive: false });
+app.addEventListener('pointerup', lift); app.addEventListener('pointercancel', lift); app.addEventListener('contextmenu', e => e.preventDefault()); app.addEventListener('touchstart', e => { if (!e.target.closest('#page, button')) e.preventDefault(); }, { passive: false });
 function setTouch(t) { if (S.touch === t && S.cues) return; S.touch = t; S.cues = true; app.classList.toggle('keys', !t); resize();
   const thumb = (cx, cy, r) => `<g class="thumb"><circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(255,214,140,.28)" stroke="currentColor" stroke-width="2.5"/></g>`, st = 'fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"';
   if (t) { $('#cL').innerHTML = `<svg viewBox="0 0 190 96"><path ${st} opacity=".55" d="M22 34L8 48l14 14M168 34l14 14-14 14M83 84l12 11 12-11"/>${thumb(58, 48, 25)}</svg>`; $('#cD').innerHTML = `<svg viewBox="0 0 190 96"><path ${st} d="M81 92l14 13 14-13"/>${thumb(95, 34, 25)}</svg>`; $('#cR').innerHTML = `<svg viewBox="0 0 96 96">${thumb(48, 48, 30)}<path ${st} d="M34 54l14-14 14 14"/></svg>`; }
@@ -95,17 +97,24 @@ function cues() { const gap = S.name === 'forest' && P.x > 1010 && P.x < 1330 &&
 function pause(on) { if (S.busy || (on ? S.mode !== 'play' : S.mode !== 'pause')) return; release(); S.mode = on ? 'pause' : 'play'; if (on) ['cart_roll', 'skitter', 'steam', 'wheels', 'flood', 'rain', 'ticks'].forEach(n => Snd.loop(n, 0)); else Snd.start(); UI.show(on ? 'pause' : null); }
 $('#pause').onclick = () => pause(true);
 const title = on => { S.title = on; $('h1').classList.toggle('off', !on); };
-function home() { S.mode = 'menu'; release(); UI.show(null); const set = () => { enter('forest', 0); S.moved = 0; S.over = false; P.gone = P.veil = 0; S.intro = { sit: 1 }; L.dog.hold = 1; title(true); UI.show('main'); }; L ? fade(set) : set(); } // he sits under the tree and waits for you
-function fresh() { S.mode = 'play'; Snd.start(); UI.show(null); title(false); save(); UI.stage('forest', 0); intro(); after(1.3, () => UI.card('forest')); }
-function go(name, check) { S.mode = 'play'; Snd.start(); release(); UI.show(null); fade(() => { title(false); S.over = true; S.moved = 999; S.idle = 0; begin(name, check); UI.card(name); }); }
+function home() { const first = S.mode === 'load'; S.mode = 'menu'; release(); UI.show(null); const set = () => { wide(1); enter('forest', 0); S.moved = 0; S.over = false; P.gone = P.veil = 0; S.intro = { sit: 1 }; L.dog.hold = 1; snap(); title(true); UI.show(first ? 'title' : 'main'); }; L ? fade(set) : set(); } // he sits under the tree and waits for you
+function fresh() { release(); UI.show(null); Snd.start(); fade(() => { wide(0); title(false); S.mode = 'play'; enter('forest', 0); S.moved = 0; S.over = false; P.gone = P.veil = 0; save(); UI.show(null); UI.stage('forest', 0); intro(); after(1.3, () => UI.card('forest')); }); }
+function go(name, check) { const was = S.mode; if (was !== 'menu') S.mode = 'play'; Snd.start(); release(); UI.show(null); fade(() => { wide(0); S.mode = 'play'; title(false); S.over = true; S.moved = 999; S.idle = 0; begin(name, check); UI.show(null); UI.card(name); }); }
 function again() { S.mode = 'play'; Snd.start(); release(); UI.show(null); fade(() => enter(S.name, S.check)); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S.mode === 'play') pause(true); Snd.ctx && Snd.ctx.suspend(); } else Snd.ctx && Snd.ctx.resume(); });
 
 // ---------- camera
 let CAP = 3, meter = null, settled = false;
-function resize() { port = innerHeight > innerWidth * 1.05; app.classList.toggle('port', port); const r = cv.getBoundingClientRect(); if (!r.width) return; DPR = Math.min(devicePixelRatio || 1, CAP, Math.sqrt(2.7e6 / (r.width * r.height))); cv.width = Math.round(r.width * DPR); cv.height = Math.round(r.height * DPR); const a = r.width / r.height; VH = 880; VW = VH * a; if (VW > 2200) { VW = 2200; VH = VW / a; } SC = cv.width / VW; if (L) snap(); }
+// While playing the thumbs get the lower third of an upright phone. The title scene fills it from edge to edge and shows the whole height of the world;
+// what is taller than the world becomes dark leaves above it and earth below it (OFF is how far down the world starts).
+let OFF = 0;
+function resize() { port = innerHeight > innerWidth * 1.05; app.classList.toggle('port', port); const r = cv.getBoundingClientRect(); if (!r.width) return; DPR = Math.min(devicePixelRatio || 1, CAP, Math.sqrt(2.7e6 / (r.width * r.height))); cv.width = Math.round(r.width * DPR); cv.height = Math.round(r.height * DPR); const a = r.width / r.height; OFF = 0;
+  if (S.full) { VW = clamp(1080 * a, 700, 2400); VH = 1080; OFF = clamp(VW / a * .87 - 930, 0, VW / a - 1080); } else { VH = 880; VW = VH * a; if (VW > 2200) { VW = 2200; VH = VW / a; } } SC = cv.width / VW; S.drawn = 0; if (S.full) { // where the title and the boards go: the title into the dark leaves, the boards below it, above the boy's head
+    const k = r.width / VW, up = OFF * k, W_ = Math.min(port ? r.width * .74 : r.height * .72, Math.max(330, r.height * .42)), H_ = W_ * 348 / 1212, y = Math.max(port ? 12 : 8, Math.min(up * .5, up + 50 * k - H_)), st = app.style; st.setProperty('--logo', W_ + 'px'); st.setProperty('--logotop', y + 'px'); st.setProperty('--roof', y + H_ + 'px'); st.setProperty('--soil', (r.height - (OFF + 930) * k) + 'px'); st.setProperty('--boy', 104 * k + 'px'); }
+  if (L) snap(); }
+function wide(on) { S.full = on ? 1 : 0; app.classList.toggle('full', !!on); resize(); }
 addEventListener('resize', resize);
-const aim = () => { const f = cam.focus ?? P.x + P.dir * Math.min(170, VW * .1) + P.vx * .12 + (P.carry || 0) * .5; return [clamp(f - VW / 2, 0, L.w - VW), clamp(Math.min(P.y, 960) - VH * .74, 0, 1080 - VH)]; };
+const aim = () => { if (S.full && S.mode === 'menu') return [clamp(P.x - (port ? VW * .34 : VW * .3), 0, L.w - VW), 0]; const f = cam.focus ?? P.x + P.dir * Math.min(170, VW * .1) + P.vx * .12 + (P.carry || 0) * .5; return [clamp(f - VW / 2, 0, L.w - VW), clamp(Math.min(P.y, 960) - VH * .74, 0, 1080 - VH)]; };
 function snap() { [cam.x, cam.y] = aim(); }
 
 // ---------- flow
@@ -662,17 +671,22 @@ function overlay() {
   const o = S.dusk.toFixed(3), e = $('#dusk'); if (e.style.opacity !== o) e.style.opacity = o;
 }
 const PAINT = { street: drawStreet, house: drawHouse, under: drawUnder, roofs: drawRoofs };
-function draw() { const k = calm ? 0 : Math.min(.5, S.shake); { const m = 9 * k * DPR, z = 1 + 2.2 * m / Math.min(cv.width, cv.height); g.setTransform(SC * z, 0, 0, SC * z, cv.width * (1 - z) / 2 + Math.sin(S.t * 71) * m, cv.height * (1 - z) / 2 + Math.cos(S.t * 63) * m); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingQuality = 'high'; g.fillStyle = INK; g.fillRect(-20, -20, VW + 40, VH + 40); (PAINT[S.name] || drawWild)(); g.globalAlpha = 1; overlay(); }
+function draw() { const k = calm ? 0 : Math.min(.5, S.shake); { const m = 9 * k * DPR, z = 1 + 2.2 * m / Math.min(cv.width, cv.height); g.setTransform(SC * z, 0, 0, SC * z, cv.width * (1 - z) / 2 + Math.sin(S.t * 71) * m, cv.height * (1 - z) / 2 + Math.cos(S.t * 63) * m + OFF * SC); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingQuality = 'high'; g.fillStyle = INK; g.fillRect(-20, -20 - OFF, VW + 40, cv.height / SC + 40); (PAINT[S.name] || drawWild)(); g.globalAlpha = 1; if (S.full && S.mode === 'menu') calmGround(); overlay(); if (OFF) edges(); }
+// on the title nothing threatens him yet: the first pit is still closed, and the leaves above are deep enough to carry the title
+const soil = document.createElement('canvas');
+function calmGround() { const k = SC, x = 1168 - cam.x; if (x - 20 < VW) { const w = Math.ceil(212 * k), h = Math.ceil(160 * k); if (soil.width !== w || soil.height !== h) { soil.width = w; soil.height = h; } const c = soil.getContext('2d'), m = c.createLinearGradient(0, 0, w, 0); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.09, '#000'); m.addColorStop(.91, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); c.globalCompositeOperation = 'copy'; c.drawImage(cv, ((1562 - cam.x < VW ? 1350 : 860) - cam.x) * k, (926 + OFF) * k, w, h, 0, 0, w, h); c.globalCompositeOperation = 'destination-in'; c.fillStyle = m; c.fillRect(0, 0, w, h); g.drawImage(soil, x - 20, 926, 212, 160); g.fillStyle = INK; g.fillRect(x - 12, 1075, 196, 20); } if (!port) { const q = g.createLinearGradient(0, 0, 0, 420); q.addColorStop(0, 'rgba(10,6,5,.92)'); q.addColorStop(.45, 'rgba(10,6,5,.62)'); q.addColorStop(1, 'rgba(10,6,5,0)'); g.fillStyle = q; g.fillRect(0, 0, VW, 420); } }
+function edges() { for (const [y, h, a] of [[-2, 130, 1], [1082, -110, 1]]) { const q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, INK); q.addColorStop(1, 'rgba(11,6,5,0)'); g.fillStyle = q; g.fillRect(0, Math.min(y, y + h), VW, Math.abs(h)); } g.fillStyle = INK; g.fillRect(-20, -OFF - 20, VW + 40, OFF + 19); g.fillRect(-20, 1081, VW + 40, cv.height / SC); }
 // as sharp as the phone can carry. If fewer pixels do not make it faster, the phone itself holds the frame rate, so the sharpness comes back
 function sharp(now) { if (settled) return; if (!ready(S.name) || S.busy) { meter = null; return; } const m = meter ||= { t: now, n: 0 }; if (now - m.t > 4000 && m.n < 40) { meter = null; return; } if (++m.n < 75) return; const ms = (now - m.t) / m.n; if (m.was && ms > m.was * .86) { CAP = m.cap; settled = true; } else if (ms > 21 && CAP > 1.5) { meter = { t: now, n: 0, was: ms, cap: CAP }; CAP = CAP > 2 ? 2 : 1.5; resize(); return; } else settled = true; meter = null; resize(); }
-let last = 0; function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.04, (now - last) / 1000 || 0), ok = ready(S.name); last = now; if (!GAME.hold && ok && S.mode === 'play') sharp(now); if (!GAME.hold) { if (ok) { if (S.mode === 'play' || S.mode === 'menu') step(dt); if (ready(S.name)) draw(); else $('#dusk').style.opacity = 1; } else $('#dusk').style.opacity = 1; } }
+let last = 0; function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.04, (now - last) / 1000 || 0), ok = ready(S.name); last = now; if (!GAME.hold && ok && S.mode === 'play') sharp(now); if (S.busy || S.mode !== S.shown || S.mode === 'play' || S.mode === 'menu' && !/chapters|stages/.test(UI.open)) S.drawn = 0; S.shown = S.mode; if (S.drawn > 3) return; S.drawn++; // nothing moves behind a page that covers it
+  if (!GAME.hold) { if (ok) { if (S.mode === 'play' || S.mode === 'menu') step(dt); if (ready(S.name)) draw(); else $('#dusk').style.opacity = 1; } else $('#dusk').style.opacity = 1; } }
 // for the test players: the whole state, copied. What never changes is shared
 const FIXED = new Set(['ground', 'solids', 'lows', 'belts', 'water', 'checks', 'dogs', 'shelter', 'hide', 'jets', 'thorns', 'back', 'path', 'road', 'at', 'dark', 'lights', 'slick', 'beams', 'wheels', 'fixA', 'fixB', 'fixC', 'fixG']);
 function copy(v, m = new Map()) { if (!v || typeof v !== 'object') return v; if (m.has(v)) return m.get(v); const o = Array.isArray(v) ? new Array(v.length) : {}; m.set(v, o); if (Array.isArray(v)) for (let i = 0; i < v.length; i++) o[i] = copy(v[i], m); else for (const k in v) o[k] = FIXED.has(k) ? v[k] : copy(v[k], m); return o; }
-const GAME = window.GAME = { follow, paw, S, P, I, cam, step, draw, enter, begin, ready, die, pause, home, fresh, go, again, sound: Snd, get L() { return L; }, get VW() { return VW; }, hold: false, sim: false, flush() { tweens = []; S.busy = false; S.dusk = 0; },
+const GAME = window.GAME = { wide, follow, paw, S, P, I, cam, step, draw, enter, begin, ready, die, pause, home, fresh, go, again, sound: Snd, get L() { return L; }, get VW() { return VW; }, hold: false, sim: false, flush() { tweens = []; S.busy = false; S.dusk = 0; },
   snap: () => copy({ L, P: { ...P, frame: null, limp: null, pose: null }, S, I, V: [cam.x, cam.y] }), restore(s) { const c = copy(s); L = c.L; for (const k in P) delete P[k]; Object.assign(P, c.P); for (const k in S) if (!(k in c.S)) delete S[k]; Object.assign(S, c.S); Object.assign(I, c.I); [cam.x, cam.y] = c.V; } };
 
 Snd.mute(Snd.muted); setTouch(matchMedia('(pointer:coarse)').matches); resize();
-const boot = d => { UI.words(); if (d && LEVELS[d.level]) { title(false); begin(d.level, d.check || 0); S.mode = 'play'; UI.show(null); } else home(); tween(1.6, t => S.dusk = 1 - ease(t)); requestAnimationFrame(frame); };
+const boot = d => { if (d && LEVELS[d.level]) { title(false); wide(0); begin(d.level, d.check || 0); S.mode = 'play'; UI.show(null); } else home(); tween(1.6, t => S.dusk = 1 - ease(t)); requestAnimationFrame(frame); };
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => S.mode === 'menu' ? {} : { level: S.name, check: S.check }); hot && hot.ready ? hot.ready(boot) : boot(hot && hot.data);
 }
