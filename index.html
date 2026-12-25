@@ -30,7 +30,7 @@ canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .port.keys .cue:not(.on){opacity:0!important}
 h1{position:absolute;left:50%;top:var(--logotop,12px);width:var(--logo,250px);aspect-ratio:1600/267;margin:0;transform:translateX(-50%);background:url(assets/title.webp) center/contain no-repeat;font-size:0;pointer-events:none;transition:opacity .9s,left .7s cubic-bezier(.3,.9,.4,1);z-index:3}
 .full:not(.port):has(.hang) h1{left:31%}
-h1.off{opacity:0}
+h1.off{opacity:0}#app:has(#page.look) h1{opacity:0;transition:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
 #pause{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));width:48px;height:48px;color:#ffe6b4;opacity:.5;display:grid;place-items:center;z-index:4}
 #pause[hidden]{display:none}#pause:focus-visible{outline:2px solid #ffe6b4;opacity:1}
@@ -127,4 +127,4 @@ input[type=range]:focus-visible{outline:2px solid #f0c566;outline-offset:-6px;bo
 <button id="pause" aria-label="Pause"><svg width="20" height="20" fill="currentColor"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button>
 <div id="ui"><div id="card"></div><div id="mark"></div><div id="page" hidden></div></div>
 </div>
-<script src="level.js?v=bef861ba"></script><script src="worlds.js?v=bef861ba"></script><script src="text.js?v=bef861ba"></script><script src="creatures.js?v=bef861ba"></script><script src="menu.js?v=bef861ba"></script><script src="game.js?v=bef861ba"></script></body></html>
+<script src="level.js?v=757e9b23"></script><script src="worlds.js?v=757e9b23"></script><script src="text.js?v=757e9b23"></script><script src="creatures.js?v=757e9b23"></script><script src="menu.js?v=757e9b23"></script><script src="game.js?v=757e9b23"></script></body></html>
