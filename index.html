@@ -14,6 +14,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050302;overscroll-beh
 #app{position:fixed;inset:0;touch-action:none}
 canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .port:not(.full) canvas{height:66%}
+#blind{position:absolute;inset:0;background:#c3d3e4;pointer-events:none;opacity:0;z-index:4}
+.film .cue,.film #finger,.film #pause,.film #ui,.film h1{display:none!important}
+#skip{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));padding:12px 18px;color:#eef4fb;font-size:1.05em;text-shadow:0 1px 10px rgba(4,8,18,.9);z-index:5}#skip[hidden]{display:none}#skip:focus-visible{outline:2px solid #eef4fb;outline-offset:-4px}
 #dusk{position:absolute;inset:0;background:#050302;pointer-events:none;opacity:1}
 .port:not(.full)::after{content:"";position:absolute;left:0;right:0;top:66%;bottom:0;background:linear-gradient(#050302,#1c0b06 60%,#0a0503)}
 .cue{position:absolute;pointer-events:none;opacity:0;transition:opacity .6s;color:#ffe6b4;z-index:2}
@@ -61,6 +64,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#f0c566 var(--v),#4b3a22 var(--v))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff0cd;border:0}
 input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#f0c566 var(--v),#4b3a22 var(--v))}input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff0cd;border:0}
+#ui label.share{grid-template-columns:1fr 58px;gap:14px}label.share small{display:block;font-weight:400;margin-top:3px;color:#d8bd8d}label.share input{-webkit-appearance:none;appearance:none;width:58px;height:32px;margin:0;border-radius:17px;background:#4b3a22;position:relative;cursor:pointer;transition:background .2s}label.share input::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#c9ac7c;transition:transform .2s,background .2s}label.share input:checked{background:#f0c566}label.share input:checked::after{transform:translateX(26px);background:#1a0f05}label.share input:focus-visible{outline:2px solid #fff0cd;outline-offset:3px}
 input[type=range]:focus-visible{outline:2px solid #f0c566;outline-offset:-6px;border-radius:8px}
 .dim b{color:#c9ac7c}
 /* title */
@@ -122,9 +126,10 @@ input[type=range]:focus-visible{outline:2px solid #f0c566;outline-offset:-6px;bo
 #mark{left:calc(20px + env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top));font-size:1.1em;color:#f2d9a8}
 .paged .cue,.paged #finger,.paged #card,.paged #pause{opacity:0!important}
 </style></head><body>
-<div id="app"><canvas id="c"></canvas><div id="dusk"></div><h1>Nerofumo</h1>
+<div id="app"><canvas id="c"></canvas><div id="dusk"></div><div id="blind"></div><h1>Nerofumo</h1>
 <div id="cL" class="cue"></div><div id="cR" class="cue"></div><div id="cD" class="cue"></div><div id="finger"></div>
 <button id="pause" aria-label="Pause"><svg width="20" height="20" fill="currentColor"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button>
+<button id="skip" hidden>Skip</button>
 <div id="ui"><div id="card"></div><div id="mark"></div><div id="page" hidden></div></div>
 </div>
-<script src="level.js?v=757e9b23"></script><script src="worlds.js?v=757e9b23"></script><script src="text.js?v=757e9b23"></script><script src="creatures.js?v=757e9b23"></script><script src="menu.js?v=757e9b23"></script><script src="game.js?v=757e9b23"></script></body></html>
+<script src="level.js?v=7a460d74"></script><script src="worlds.js?v=7a460d74"></script><script src="text.js?v=7a460d74"></script><script src="creatures.js?v=7a460d74"></script><script src="stats.js?v=7a460d74"></script><script src="ending.js?v=7a460d74"></script><script src="menu.js?v=7a460d74"></script><script src="game.js?v=7a460d74"></script></body></html>
