@@ -127,7 +127,7 @@ function look(name, first, reached, end, live) { const q = LEVELS[name](), far_ 
 function shot() { const V = S.view; V.k = (V.k + 1) % V.list.length; V.t = 0; V.run = -1; const x = V.list[V.k], c = LEVELS[V.name]().checks; V.x = x; enter(V.name, Math.max(0, c.findLastIndex ? c.findLastIndex(q => q < x - 60) : c.filter(q => q < x - 60).length - 1)); const j = L.dogs.findIndex(d => d[1] === x); if (j >= 0) { L.di = j; nextDog(); L.dog.hold = 1; } snap(); kept = ''; stage(V.name); P.state = 'wait'; P.gone = 1; P.y = -4000; S.free = 1; S.dusk = V.live ? 0 : 1; }
 function gaze(dt) { const V = S.view, one = V.list.length < 2; if (V.live) { V.live(); V.live = null; } V.t += dt; S.dusk = one ? 0 : clamp(Math.max(V.k || V.again ? 1 - V.t / .9 : 0, (V.t - GAZE + .9) / .9), 0, 1); if (!one && V.t >= GAZE) { V.again = 1; shot(); } }
 function unlook() { if (!S.view) return; S.dusk = 0; porch(); }
-function fresh() { S.view = null; release(); UI.show(null); Snd.start(); fade(() => { wide(0); title(false); S.mode = 'play'; enter('forest', 0); S.moved = 0; S.over = false; P.gone = P.veil = 0; save(); UI.show(null); UI.stage('forest', 0); intro(); after(1.3, () => UI.card('forest')); }); }
+function fresh() { S.view = null; release(); UI.show(null); Snd.start(); fade(() => { wide(0); title(false); S.mode = 'play'; enter('forest', 0); S.moved = 0; S.over = false; P.gone = P.veil = 0; UI.from('forest', 0); save(); UI.show(null); UI.stage('forest', 0); intro(); after(1.3, () => UI.card('forest')); }); }
 function go(name, check) { S.view = null; const was = S.mode; if (was !== 'menu') S.mode = 'play'; Snd.start(); release(); UI.show(null); fade(() => { wide(0); S.mode = 'play'; title(false); S.over = true; S.moved = 999; S.idle = 0; begin(name, check); UI.show(null); UI.card(name); }); }
 function again() { S.mode = 'play'; Snd.start(); release(); UI.show(null); fade(() => enter(S.name, S.check)); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S.mode === 'play') pause(true); Snd.ctx && Snd.ctx.suspend(); } else Snd.ctx && Snd.ctx.resume(); });
@@ -161,7 +161,9 @@ function snap() { [cam.x, cam.y] = aim(); }
 
 // ---------- flow
 function fade(mid, d = .45, out = .5) { if (S.busy) return; if (GAME.sim) { S.busy = true; return; } S.busy = true; tween(d, t => S.dusk = ease(t), () => { mid(); tween(out, t => S.dusk = 1 - ease(t), () => { S.busy = false; }); }); tweens[tweens.length - 1].run = -1; }
-function begin(name, check) { S.night = 0; if (name === 'snow' && !GAME.sim) ENDING.load(Snd, FRESH); enter(name, check); save(); UI.stage(name, check); if (!check) UI.card(name); }
+// a chapter is behind him, however he leaves it: through its end, up a ladder or down a hole
+function onward(to, out, back) { UI.past(S.name); const [name, check] = UI.next(S.name, to); fade(() => begin(name, check), out, back); }
+function begin(name, check) { S.night = 0; if (name === 'snow' && !GAME.sim) ENDING.load(Snd, FRESH); enter(name, check); UI.from(name, check); save(); UI.stage(name, check); if (!check) UI.card(name); }
 function die(kind, imp) {
   if (S.view) return; if (P.state === 'dead' || S.busy || S.fin) return; P.state = 'dead'; P.kind = kind; if (GAME.sim) return; STATS.died(kind); Snd.loop('cart_roll', 0);
   if (kind === 'water') { Snd.play('splash', .9); for (let i = 0; i < 26; i++) drops.push({ x: P.x + rnd(-24, 24), y: P.y - 20, vx: rnd(-150, 150), vy: rnd(-520, -120), s: rnd(2, 6) }); imp = [0, 60]; }
@@ -365,7 +367,7 @@ function solids() { if (L.fixG !== L.ground) { L.fixG = L.ground; L.fixA = L.sol
 function player(dt) {
   P.cool -= dt; P.t += dt; const lock = S.busy || S.fin || S.intro && !S.intro.free, ix = S.leave ? 1 : lock ? 0 : I.x; let rolling = 0;
   if (P.state === 'mantle') { const u = clamp(P.t / .42, 0, 1), up = P.mb ? P.mb.top : P.m[3]; P.y = lerp(P.m[1], up, ease(clamp(u * 1.5, 0, 1))); P.x = lerp(P.m[0], P.m[2], ease(clamp(u * 1.7 - .7, 0, 1))) + (P.mb ? (P.mb.x ?? P.mb.x0) - P.mbx : 0); if (u >= 1) { P.state = 'free'; P.ground = true; P.vy = 0; P.vx = P.dir * 90; P.on = P.mb; } heat(dt); return; }
-  if (P.state === 'climb') { P.y -= 172 * dt; P.x = near(P.x, L.ladder.x, 12, dt); if (pace(172 * dt, 0)) Snd.play('footstep_iron', .22, 1.25); if (P.y < 200 && !S.busy) { const to = L.ladder.to; fade(() => begin(to, 0), .7, .9); } return; }
+  if (P.state === 'climb') { P.y -= 172 * dt; P.x = near(P.x, L.ladder.x, 12, dt); if (pace(172 * dt, 0)) Snd.play('footstep_iron', .22, 1.25); if (P.y < 200 && !S.busy) onward(L.ladder.to, .7, .9); return; }
   if (P.state === 'hang') { const H = P.hook, [x, y] = grip(), v = H.loose ? (H.av || 0) * (H.len + 60) : H.amp * H.w * Math.cos(S.t * H.w + (H.o || 0)) * (H.len + 60); P.x = near(P.x, x - P.dir * 10, 26, dt); P.y = near(P.y, y + REACH, 26, dt); if (ix) P.dir = ix; if (I.hit > 0) { I.hit = 0; P.state = 'free'; P.cool = .5; P.vy = -600; P.vx = clamp(v * .75 + ix * 200, -520, 520); P.ground = false; P.jumping = true; Snd.play('creak', .3, 1.5); } return; }
   if (P.state === 'barrel') { const q = L.guns[P.gun]; P.x = near(P.x, q.mx - Math.cos(q.a) * 26, 18, dt); P.y = near(P.y, q.my + 92, 18, dt); if (ix) P.dir = ix; if (I.hit > 0) { I.hit = 0; P.state = 'free'; P.cool = .5; P.vy = -560; P.vx = ix * 220; P.ground = false; P.jumping = true; } return; }
   if (P.state === 'wait') return;
@@ -396,8 +398,8 @@ function player(dt) {
   // things that take him without asking
   if (!P.ground && P.cool <= 0) for (const h of L.hooks) { const [x, y] = grip(h); if (Math.hypot(P.x + P.dir * 10 - x, clamp(y, P.y - REACH, P.y - 40) - y) < 62) { P.state = 'hang'; P.hook = h; P.vx = P.vy = 0; Snd.play('creak', .5, 1.1); Snd.play('footstep_iron', .6, 1.2); } }
   if (L.ladder && !P.ground && Math.abs(P.x - L.ladder.x) < 30 && P.y - REACH < L.ladder.bottom) { P.state = 'climb'; P.dist = 0; Snd.play('footstep_iron', .6, 1.1); }
-  if (L.exit && P.x > L.exit.x - 6 && P.ground && !S.busy) { if (L.wild || S.name === 'roofs') S.leave = 1; else { P.state = 'wait'; P.vx = 0; } const [to, at] = UI.next(S.name, L.exit.to); fade(() => begin(to, at), .7, .8); }
-  if (L.rot && L.rot.st === 2 && P.y > 1120) { P.state = 'wait'; const to = L.rot.to; fade(() => begin(to, 0), .25, .7); } else if (P.y > 1330) die('fall'); if (L.kill && P.y > L.kill) die('fall');
+  if (L.exit && P.x > L.exit.x - 6 && P.ground && !S.busy) { if (L.wild || S.name === 'roofs') S.leave = 1; else { P.state = 'wait'; P.vx = 0; } onward(L.exit.to, .7, .8); }
+  if (L.rot && L.rot.st === 2 && P.y > 1120) { P.state = 'wait'; onward(L.rot.to, .25, .7); } else if (P.y > 1330) die('fall'); if (L.kill && P.y > L.kill) die('fall');
   P.dark = near(P.dark, (L.boxes.some(b => b.cover && P.x < b.x + 10 && b.x - P.x < 74) || L.shelter.some(a => P.x > a[0] && P.x < a[1]) || L.smokes.some(q => q.inv && q.k > .55 && Math.abs(P.x - q.x) < 150) || P.low && behind(P.x)) && P.ground ? 1 : 0, 12, dt); heat(dt);
   if (P.state === 'free' && P.ground && P.heat < .1 && !S.busy && !S.fin && !S.intro) for (let i = L.checks.length - 1; i > S.check; i--) if (P.x >= L.checks[i] && !(L.chase && L.chase.st === 1)) { S.check = i; if (!GAME.sim) { save(); UI.stage(S.name, i); } break; }
 }
@@ -1072,7 +1074,7 @@ function edges() { if (!S.full) { const h = OFF * SC; g.save(); g.setTransform(1
 // as sharp as the phone can carry. If fewer pixels do not make it faster, the phone itself holds the frame rate, so the sharpness comes back
 function sharp(now) { if (settled) return; if (!ready(S.name) || S.busy) { meter = null; return; } const m = meter ||= { t: now, n: 0 }; if (now - m.t > 4000 && m.n < 40) { meter = null; return; } if (++m.n < 75) return; const ms = (now - m.t) / m.n; if (m.was && ms > m.was * .86) { CAP = m.cap; settled = true; } else if (ms > 21 && CAP > 1.5) { meter = { t: now, n: 0, was: ms, cap: CAP }; CAP = CAP > 2 ? 2 : 1.5; resize(); return; } else settled = true; meter = null; resize(); }
 let last = 0; function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.04, (now - last) / 1000 || 0), ok = ready(S.name); if (S.mode === 'play' && !S.fin) STATS.tick((now - last) / 1000 || 0); last = now; if (S.mode === 'film') { if (!GAME.hold) filming(dt); return; } if (!GAME.hold && ok && S.mode === 'play') sharp(now); if (S.busy || S.mode !== S.shown || S.mode === 'play' || S.mode === 'menu' && !/chapters|stages/.test(UI.open)) S.drawn = 0; S.shown = S.mode; if (S.drawn > 3) return; S.drawn++; // nothing moves behind a page that covers it
-  if (!GAME.hold) { if (ok) { if (S.mode === 'play' || S.mode === 'menu') step(dt); if (S.view) gaze(dt); if (ready(S.name)) draw(); else $('#dusk').style.opacity = 1; } else $('#dusk').style.opacity = 1; } }
+  if (!GAME.hold) { if (ok) { if (S.mode === 'play' || S.mode === 'menu') step(dt); if (S.mode === 'play' && !S.intro && !S.fin) UI.tick(dt); if (S.view) gaze(dt); if (ready(S.name)) draw(); else $('#dusk').style.opacity = 1; } else $('#dusk').style.opacity = 1; } }
 // for the test players: the whole state, copied. What never changes is shared
 const FIXED = new Set(['ground', 'solids', 'lows', 'belts', 'water', 'checks', 'dogs', 'shelter', 'hide', 'jets', 'thorns', 'back', 'path', 'road', 'at', 'dark', 'lights', 'slick', 'beams', 'wheels', 'flues', 'fires', 'floods', 'grates', 'vents', 'fixA', 'fixB', 'fixC', 'fixG']);
 function copy(v, m = new Map()) { if (!v || typeof v !== 'object') return v; if (m.has(v)) return m.get(v); const o = Array.isArray(v) ? new Array(v.length) : {}; m.set(v, o); if (Array.isArray(v)) for (let i = 0; i < v.length; i++) o[i] = copy(v[i], m); else for (const k in v) o[k] = FIXED.has(k) ? v[k] : copy(v[k], m); return o; }
