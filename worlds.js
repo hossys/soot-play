@@ -59,7 +59,7 @@ WORLD.more('factory', 8940, [
 ]);
 WORLD.more('village', 8300, [
   [3700, { // whoever rings the bell is no longer there when the man with the lantern comes
-    ground: G(3700), hooks: [{ x: 760, y: 130, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1, bell: 1 }], plates: [{ hook: 0 }], hide: [[1180, 1380]], guard: { x: 2250, y: 930, dir: -1, from: 2240, to: 2260, wait: 1, dist: 0, bell: { by: 0, x: 830, wait: 6, wake: .9, face: -1, home: -1 } },
+    ground: G(3700), hooks: [{ x: 900, y: 130, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1, bell: 1 }], plates: [{ hook: 0 }], hide: [[1180, 1380]], guard: { x: 2080, y: 930, dir: -1, from: 2070, to: 2090, wait: 1, dist: 0, bell: { by: 0, x: 970, wait: 7, wake: 2.2, face: -1, home: -1 } },
     boxes: [{ x: 1580, w: 110, h: 110, min: 1440, max: 2890 }], solids: [[3010, 3200, 540]], dogs: [[2700, 3100], [3040, 3500]] }],
   [3700, { // he is a sweep. He knows what happens when a chimney is shut
     ground: G(3700), slabs: [{ x0: 1480, x1: 2140, top: 560, bot: 640, kind: 'house' }, { x0: 2060, x1: 2260, top: 120, bot: 690, kind: 'tower' }], plates: [{ x: [1760, 1860], y: 560 }], smokes: [{ x: 1810, y: 560, by: 0 }], boxes: [{ x: 640, w: 110, h: 110, min: 260, max: 1290 }, { x: 1570, y: 560, w: 120, h: 60, min: 1530, max: 1920, kind: 'slab' }],
