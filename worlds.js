@@ -313,7 +313,7 @@ WORLD('flues', { step: 'stone', fog: 'fog_flues', end: 'clock' }, [
     ground: G(2700), slabs: [BR(1000, 1100, 260, 770), BR(1180, 1900, 260)], flues: [FL(1100, 260)], plates: [{ brush: 1, x: [600, 820], y: 930, at: [712, 764] }], links: [{ kind: 'lift', look: 'shutter', at: [1100, 560], to: [1016, 560], w: 80, h: 20, by: [], cycle: 1.5, split: .62, v: 420, jam: [0], ends: [1] }], solids: [[1900, 2040, 480], [2040, 2180, 720]], dogs: [[500, 900], [1950, 2360]] }],
   [3700, { // a chimney is also a place where nobody looks
     ground: G(3700), slabs: [BR(560, 1000, -60, 690), BR(1000, 1080, -60, 400), BR(1080, 1620, -60, 690), BR(1620, 1700, -60, 400), BR(1700, 2240, -60, 690), BR(2240, 2320, -60, 400), BR(2320, 2960, -60, 690)], flues: [FL(1000, 400, 1, { bot: 690, shut: 1 }), FL(1620, 400, 1, { bot: 690, shut: 1 }), FL(2240, 400, 1, { bot: 690, shut: 1 })],
-    guard: { x: 1500, y: 930, dir: 1, from: 960, to: 1960, wait: 0, dist: 0, stay: 3.4 }, dogs: [[300, 700], [600, 3200]] }],
+    guard: { x: 1500, y: 930, dir: 1, from: 960, to: 1960, wait: 0, dist: 0, stay: 4.2 }, dogs: [[300, 700], [600, 3200]] }],
   [3300, { // two chimneys, and water in one of them
     ground: G(3300), fires: [{ x: 420, y: 930, burn: 17 }], slabs: [BR(880, 980, 360, 770), BR(1060, 1240, 360, 770), BR(1320, 2000, 360)], flues: [FL(980, 360), FL(1240, 360)], drips: [{ x0: 992, x1: 1048, y0: 240, p: 3.6, w: 2.1, o: 0 }], links: [{ kind: 'door', look: 'woodwall', x: 1640, w: 70, floor: 360, by: [], melt: 1.6, tall: 400 }], solids: [[2000, 2140, 640]], dogs: [[520, 760], [2050, 2600]] }],
   [3300, { // what falls down a chimney lands in the kitchen
