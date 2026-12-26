@@ -2,16 +2,16 @@
 // Ten more worlds, ten long stages each. Every stage is written in its own small coordinates (it starts at 0 and the floor is 930)
 // and is then set down behind the one before it. LEVELS[name]([i, j]) builds only the stages i to j, for the test players.
 const WORLD = (() => {
-  const TWO = new Set(['ground', 'solids', 'lows', 'thorns', 'water', 'shelter', 'hide', 'jets', 'belts', 'slick', 'dark', 'grates']), NUM = ['x', 'x0', 'x1', 'from', 'to', 'trig', 'min', 'max', 'rest', 'edge', 'cx', 'home', 'see0', 'see1', 'dock', 'tx', 'lx', 'hand'], add = (v, X) => Array.isArray(v) ? v.map(q => q + X) : v + X, pt = X => q => [q[0] + X, ...q.slice(1)];
-  const shift = (o, X) => { const n = { ...o }; for (const k of NUM) if (typeof n[k] === 'number' || k === 'x' && Array.isArray(n[k]) || k === 'to' && Array.isArray(n[k]) && !n.at) n[k] = add(n[k], X); for (const k of ['a', 'b']) if (Array.isArray(n[k])) n[k] = add(n[k], X); if (n.at) { n.at = pt(X)(n.at); if (n.to) n.to = pt(X)(n.to); } if (n.again) n.again = pt(X)(n.again); if (n.stop && n.stop.length) n.stop = [n.stop[0], n.stop[1] + X]; if (n.bell) n.bell = { ...n.bell, x: n.bell.x + X }; if (n.path) n.path = n.path.map(pt(X)); if (n.road) n.road = n.road.map(q => [q[0] + X, q[1] + X, q[2]]); if (n.water) n.water = shift(n.water, X); if (n.keep) n.keep = shift(n.keep, X); return n; };
+  const TWO = new Set(['ground', 'solids', 'lows', 'thorns', 'water', 'shelter', 'hide', 'jets', 'belts', 'slick', 'dark', 'grates']), NUM = ['x', 'x0', 'x1', 'from', 'to', 'trig', 'min', 'max', 'rest', 'edge', 'cx', 'home', 'see0', 'see1', 'dock', 'tx', 'lx', 'hand', 'jib', 'far', 'till', 'reel'], add = (v, X) => Array.isArray(v) ? v.map(q => q + X) : v + X, pt = X => q => [q[0] + X, ...q.slice(1)];
+  const shift = (o, X) => { const n = { ...o }; for (const k of NUM) if (typeof n[k] === 'number' || k === 'x' && Array.isArray(n[k]) || k === 'to' && Array.isArray(n[k]) && !n.at) n[k] = add(n[k], X); for (const k of ['a', 'b', 'wedge']) if (Array.isArray(n[k])) n[k] = add(n[k], X); for (const k of ['drive', 'next']) if (n[k]) n[k] = pt(X)(n[k]); if (n.inlets) n.inlets = n.inlets.map(e => shift(e, X)); if (n.at) { n.at = pt(X)(n.at); if (n.to) n.to = pt(X)(n.to); } if (n.again) n.again = pt(X)(n.again); if (n.stop && n.stop.length) n.stop = [n.stop[0], n.stop[1] + X]; if (n.bell) n.bell = { ...n.bell, x: n.bell.x + X }; if (n.path) n.path = n.path.map(pt(X)); if (n.road) n.road = n.road.map(q => [q[0] + X, q[1] + X, q[2]]); if (n.water) n.water = shift(n.water, X); if (n.keep) n.keep = shift(n.keep, X); return n; };
   // sets one stage down at X and joins its machines to one another
-  const lay = (L, s, X) => { const has = k => (L[k] || []).length, np = has('plates'), nh = has('hooks'), nl = has('links'), nt = has('tanks'), nr = has('rolls'), nf = has('flues'), nv = has('vents');
+  const lay = (L, s, X) => { const has = k => (L[k] || []).length, np = has('plates'), nh = has('hooks'), nl = has('links'), nt = has('tanks'), nr = has('rolls'), nf = has('flues'), nv = has('vents'), more = { fuse: has('fuses'), tap: has('taps'), cog: has('cogs'), brk: has('brakes'), gas: np, sail: nl, hits: nl, tank: nt, rope: nh };
     for (const k in s) { if (k === 'check') continue; const v = s[k]; if (k === 'guard' || k === 'search' || k === 'flash') { const q = shift(v, X); if (q.bell) { if (q.bell.by != null) q.bell.by += np; if (q.bell.on != null) q.bell.on += nl; } (L.zones ||= []).push({ x: L[k] ? X - 60 : -1e9, k, v: q }); L[k] ||= q; continue; } L[k] ||= [];
-      for (const e of v) { if (k === 'beams') L.beams.push(pt(X)(e)); else if (k === 'dogs') L.dogs.push([e[0] + X, e[1] + X, e[2]]); else if (TWO.has(k)) L[k].push([e[0] + X, e[1] + X, ...e.slice(2)]); else { const n = shift(e, X); if (Array.isArray(n.by)) n.by = n.by.map(j => j + np); else if (n.by != null) n.by += np; if (n.hook != null) n.hook += nh; if (n.jam != null) n.jam = add(n.jam, np); if (n.flue != null) n.flue += nf; if (n.vent != null) n.vent += nv; if (n.after != null) n.after += nv; if (n.roll != null) n.roll += nr; if (n.even) n.even = n.even.map(j => j + nt); if (n.gate != null) n.gate += nl; if (n.floats != null) n.floats += nt; if (n.halt != null) n.halt += np; if (n.plug != null) n.plug += np; if (n.link != null) n.link += nl; if (n.weight) n.weight = { ...n.weight, by: n.weight.by + np }; if (n.stop != null && k === 'saws') n.stop += nl; if (k === 'wheels') (L.movers ||= []).push(...Array.from({ length: n.n }, (_, j) => ({ kind: n.pin || 'pin', cx: n.cx, cy: n.cy, r: n.r, w: n.w || 110, p: n.p, tick: n.tick, o: (n.o || 0) + j * n.p / n.n }))); L[k].push(n); } } } };
+      for (const e of v) { if (k === 'beams') L.beams.push(pt(X)(e)); else if (k === 'dogs') L.dogs.push([e[0] + X, e[1] + X, e[2]]); else if (TWO.has(k)) L[k].push([e[0] + X, e[1] + X, ...e.slice(2)]); else { const n = shift(e, X); if (Array.isArray(n.by)) n.by = n.by.map(j => j + np); else if (n.by != null) n.by += np; if (n.hook != null) n.hook += nh; if (n.jam != null) n.jam = add(n.jam, np); if (n.flue != null) n.flue += nf; if (n.vent != null) n.vent += nv; if (n.after != null) n.after += nv; if (n.roll != null) n.roll += nr; if (n.even) n.even = n.even.map(j => j + nt); if (n.gate != null) n.gate += nl; if (n.floats != null) n.floats += nt; if (n.inlets) n.inlets.forEach(e => { if (e.by != null) e.by += np; }); for (const q in more) if (typeof n[q] === 'number') n[q] += more[q]; if (n.halt != null) n.halt += np; if (n.plug != null) n.plug += np; if (n.link != null) n.link += nl; if (n.weight) n.weight = { ...n.weight, by: n.weight.by + np }; if (n.stop != null && k === 'saws') n.stop += nl; if (k === 'wheels') (L.movers ||= []).push(...Array.from({ length: n.n }, (_, j) => ({ kind: n.pin || 'pin', cx: n.cx, cy: n.cy, r: n.r, w: n.w || 110, p: n.p, tick: n.tick, o: (n.o || 0) + j * n.p / n.n }))); L[k].push(n); } } } };
   const close = (L, X, end) => { L.w = X + 640; L.max = L.w - 40; L.exit = { x: X + 430, to: end }; L.parts = Math.ceil(L.w / 2700); L.dogs = (L.dogs || []).map((d, i, a) => [d[0], d[1], a[i + 1] ? a[i + 1][1] : L.w + 200]); return L; };
   // more stages at the end of one of the first ten worlds. The old stages stay as they are; the new ones start where its way out was
-  const more = (name, from, stages) => { const old = LEVELS[name]; LEVELS[name] = only => { const L = old(only), end = L.exit.to, n = L.checks.length; let X = from; L.old = 1; for (const k of ['guard', 'search', 'flash']) if (L[k]) (L.zones ||= []).push({ x: -1e9, k, v: L[k] }); L.dogs = L.dogs.filter(d => d[0] < X - 200); L.at = L.checks.map(c => c - 90); L.ground = L.ground.filter(q => q[0] < X).map(q => [q[0], Math.min(q[1], X), ...q.slice(2)]);
-    stages.forEach(([len, s], i) => { L.at.push(X); L.checks.push(X + (s.check ?? 90)); if (!only || n + i >= only[0] && n + i <= only[1]) lay(L, s, X); else L.ground.push([X, X + len, 930]); X += len; }); L.ground.push([X, X + 1400, 930]); return close(L, X, end); }; };
+  const more = (name, from, stages, base = 930) => { const old = LEVELS[name]; LEVELS[name] = only => { const L = old(only), end = L.exit.to, n = L.checks.length; let X = from; L.old = 1; for (const k of ['guard', 'search', 'flash']) if (L[k]) (L.zones ||= []).push({ x: -1e9, k, v: L[k] }); L.dogs = L.dogs.filter(d => d[0] < X - 200); L.at = L.checks.map(c => c - 90); L.ground = L.ground.filter(q => q[0] < X).map(q => [q[0], Math.min(q[1], X), ...q.slice(2)]);
+    stages.forEach(([len, s], i) => { L.at.push(X); L.checks.push(X + (s.check ?? 90)); if (!only || n + i >= only[0] && n + i <= only[1]) lay(L, s, X); else L.ground.push([X, X + len, base]); X += len; }); L.ground.push([X, X + 1400, base]); return close(L, X, end); }; };
   const world = (name, o, stages) => { LEVELS[name] = only => { const { end, lead, ...rest } = o, base = o.base || 930, L = { ...rest, wild: 1, min: 150, at: [], checks: [], ground: [[-400, 0, base, lead]], solids: [], plates: [], hooks: [], links: [] }; let X = 0;
     stages.forEach(([len, s], i) => { L.at.push(X); L.checks.push(X + (s.check ?? 90)); if (!only || i >= only[0] && i <= only[1]) lay(L, s, X); else L.ground.push([X, X + len, base]); X += len; }); L.ground.push([X, X + 1400, base, lead]); return close(L, X, end); }; };
   return Object.assign(world, { more });
@@ -53,7 +53,9 @@ WORLD.more('factory', 8940, [
     solids: [[2076, 2156, 810], [2420, 2580, 330], [2580, 2740, 640]], dogs: [[2140, 2640], [2560, 3180]] }],
   [3380, { // a lift that never waits, unless something is stuck in its wheel
     ground: G(3380), solids: [[1380, 2560, 480], [2560, 2720, 720]], boxes: [{ x: 560, w: 110, h: 110, min: 330, max: 1896, stop: [800, 1266], kind: 'stone' }], plates: [{ brush: 1, x: [850, 1070], y: 930, at: [960, 764] }, { x: [1840, 1950], y: 480 }],
-    links: [{ kind: 'pin', x: 1076, w: 22, by: [], gate: 1 }, { kind: 'lift', at: [1105, 930], to: [1105, 480], w: 270, h: 22, by: [], cycle: 6.6, split: .52, v: 320, jam: [0], ends: [0] }, { kind: 'door', look: 'bars', x: 2400, w: 46, floor: 480, by: [1] }], dogs: [[1500, 2640], [2560, 3180]] }]
+    links: [{ kind: 'pin', x: 1076, w: 22, by: [], gate: 1 }, { kind: 'lift', at: [1105, 930], to: [1105, 480], w: 270, h: 22, by: [], cycle: 6.6, split: .52, v: 320, jam: [0], ends: [0] }, { kind: 'door', look: 'bars', x: 2400, w: 46, floor: 480, by: [1] }], dogs: [[1500, 2640], [2560, 3180]] }],
+  [3200, { // the press makes it long and thin, and what is long does not fall through the hole
+    ground: G(3200, [1120, 1250]), hooks: [{ x: 340, y: 130, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1 }], plates: [{ hook: 0 }, { x: [1560, 1690] }], hoppers: [{ by: 0, x: 640, y: 360, n: 99, lim: 4, delay: .5, w: 110, clear: 150, kind: 'ingot', min: 560, max: 1480 }], belts: [[560, 1560, 120]], press: [{ x: 900, w: 130, p: 2.9, o: 0 }], links: [{ kind: 'door', look: 'bars', x: 1980, w: 46, by: [1] }], dogs: [[1500, 2300], [2200, 2980]] }]
 ]);
 WORLD.more('village', 8300, [
   [3700, { // whoever rings the bell is no longer there when the man with the lantern comes
@@ -61,8 +63,26 @@ WORLD.more('village', 8300, [
     boxes: [{ x: 1580, w: 110, h: 110, min: 1440, max: 2890 }], solids: [[3010, 3200, 540]], dogs: [[2700, 3100], [3040, 3500]] }],
   [3700, { // he is a sweep. He knows what happens when a chimney is shut
     ground: G(3700), slabs: [{ x0: 1480, x1: 2140, top: 560, bot: 640, kind: 'house' }, { x0: 2060, x1: 2260, top: 120, bot: 690, kind: 'tower' }], plates: [{ x: [1760, 1860], y: 560 }], smokes: [{ x: 1810, y: 560, by: 0 }], boxes: [{ x: 640, w: 110, h: 110, min: 260, max: 1290 }, { x: 1570, y: 560, w: 120, h: 60, min: 1530, max: 1920, kind: 'slab' }],
-    links: [{ kind: 'door', look: 'house', x: 1494, w: 40, floor: 930, open: 690, sill: 640, by: [0], latch: 1 }, { kind: 'door', look: 'house', x: 2150, w: 40, floor: 930, open: 690, sill: 690, by: [0], latch: 1 }], guard: { x: 1700, y: 930, dir: -1, from: 1690, to: 1710, wait: 1, dist: 0, shut: 1, bell: { on: 0, x: 1040, wait: 1e6, wake: 1.2, face: -1 } }, dogs: [[2100, 2600], [2560, 3500]] }]
+    links: [{ kind: 'door', look: 'house', x: 1494, w: 40, floor: 930, open: 690, sill: 640, by: [0], latch: 1 }, { kind: 'door', look: 'house', x: 2150, w: 40, floor: 930, open: 690, sill: 690, by: [0], latch: 1 }], guard: { x: 1700, y: 930, dir: -1, from: 1690, to: 1710, wait: 1, dist: 0, shut: 1, bell: { on: 0, x: 1040, wait: 1e6, wake: 1.2, face: -1 } }, dogs: [[2100, 2600], [2560, 3500]] }],
+  [3000, { // a light that he cannot pass can be drowned
+    ground: G(3000), hooks: [{ x: 330, y: 130, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1 }, { x: 800, y: 130, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1 }], plates: [{ hook: 0 }, { hook: 1 }], taps: [{ x: 540, y: 600, by: 0, stand: 1 }], lamps: [{ x: 1480, by: 1, hang: 1 }], boxes: [{ x: 385, w: 330, h: 84, min: 385, max: 1420, kind: 'trough', flat: 1, home: 385, reel: 170 }], dogs: [[1100, 1900], [1880, 2800]] }],
+  [3500, { // the man with the lantern is as heavy as anybody
+    ground: G(3500), hooks: [{ x: 2010, y: 130, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1, bell: 1, far: 860 }], plates: [{ hook: 0 }, { x: [960, 1080], man: 1 }], hide: [[1420, 1620]], guard: { x: 1700, y: 930, dir: -1, from: 1240, to: 1720, wait: 0, dist: 0, stay: 1.7, bell: { by: 0, x: 1020, wait: 5, wake: .7, face: -1, home: 1 } }, links: [{ kind: 'door', look: 'bars', x: 2320, w: 46, by: [1] }], dogs: [[1900, 2650], [2600, 3300]] }]
 ]);
+
+// The town and its roofs
+WORLD.more('street', 7100, [
+  [2800, { // one pipe for two lamps. When the one goes out, the other gets it all
+    ground: G(2800), plates: [{ x: [560, 680], hold: 5.6 }], lamps: [{ x: 1080, gas: 0, when: 0 }, { x: 1590, gas: 0, when: 1 }], boxes: [{ x: 300, w: 110, h: 110, min: 230, max: 790, kind: 'cratebox' }], dogs: [[500, 1960], [1900, 2640]] }],
+  [2900, { // steam cannot lift a crate, but it can lift a board
+    ground: G(2900), steam: [{ x: 1500, p: 4.6, on: 2, o: 0, lift: 250 }], boxes: [{ x: 1445, w: 110, h: 110, min: 700, max: 1572, kind: 'cratebox' }, { x: 900, w: 160, h: 44, min: 330, max: 1540, kind: 'lid', flat: 1 }], solids: [[1740, 2060, 430], [2060, 2220, 690]], dogs: [[1300, 2140], [2100, 2740]] }]
+]);
+WORLD.more('roofs', 8320, [
+  [3300, { // the weight goes down, the washing goes along, and behind the washing nobody sees him
+    ground: [[0, 3300, 820]], hooks: [{ x: 440, y: 20, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1 }], plates: [{ hook: 0 }], links: [{ kind: 'line', look: 'line', x: 640, y: 430, floor: 820, by: [0], up: 2.2, down: 13.5, run: 1420, from: 560, till: 2180, sheets: [0, -470] }], floods: [{ x0: 960, x1: 1880, lx: 1420, ly: 210, floor: 820 }], dogs: [[700, 2300], [2250, 3140]] }],
+  [3400, { // smoke that finds one chimney shut comes out of the other
+    ground: [[0, 3400, 820]], plates: [{ x: [520, 620], y: 820 }], smokes: [{ x: 570, y: 820, by: 0 }, { x: 1560, y: 820, floor: 820, by: 0, inv: 1 }], boxes: [{ x: 800, w: 130, h: 60, min: 340, max: 900, kind: 'slab', flat: 1 }], search: { from: 1130, to: 2060, x: 2060, dir: -1, speed: 460, r: 185, floor: 806, lamp: [1330, 178] }, solids: [[2330, 2480, 700]].slice(1), dogs: [[700, 2420], [2350, 3240]] }]
+], 820);
 
 WORLD('cave', { step: 'stone', fog: 'fog_cave', end: 'valley' }, [
   [2150, { ground: G(2150, [800, 1010]), drops: [stal(520, 385), stal(1690, 1560), stal(1850, 1700)], lows: [[1210, 1390, 'rock']], thorns: [[1500, 1560]], dogs: [[330, 700], [980, 1110], [1480, 2010]] }],
@@ -121,7 +141,9 @@ WORLD('wheat', { step: 'earth', fog: 'fog_wheat', end: 'mine' }, [
     links: [{ kind: 'lift', look: 'grain', at: [1300, 1072], to: [1300, 800], w: 460, by: [0], plug: 1, v: 74, back: 62 }], dogs: [[1700, 1980], [1900, 2900]] }],
   [3000, { // the first time his brush is of use: it catches in the wheel of a falling gate, and the gate stands still
     ground: G(3000), hooks: [{ x: 420, y: 130, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1 }], plates: [{ hook: 0 }, { brush: 1, x: [1180, 1392], y: 930, at: [1258, 764] }, { brush: 1, x: [2010, 2250], y: 930, at: [2130, 790], r: 84, bar: 0 }],
-    links: [{ kind: 'door', look: 'planks', x: 1300, w: 40, by: [0], jam: 1, open: 800, up: 1, fall: 5.2 }], press: [{ x: 2130, w: 100, p: .56, o: 0, fast: 1, jam: 2 }], dogs: [[300, 1500], [1450, 2400], [2300, 2800]] }]
+    links: [{ kind: 'door', look: 'planks', x: 1300, w: 40, by: [0], jam: 1, open: 800, up: 1, fall: 5.2 }], press: [{ x: 2130, w: 100, p: .56, o: 0, fast: 1, jam: 2 }], dogs: [[300, 1500], [1450, 2400], [2300, 2800]] }],
+  [3000, { // a wagon on two wheels lies down on the side where the weight is
+    ground: G(3000), slabs: [{ x0: 330, x1: 640, top: 540, bot: 580, kind: 'loft' }], boxes: [{ x: 470, y: 540, w: 110, h: 110, min: 400, max: 1400, kind: 'stone', toss: 40, wt: 2.6 }, { x: 940, w: 110, h: 110, min: 130, max: 1790, kind: 'hay', wt: .5 }], tilts: [{ x: 1500, y: 806, h: 336, hi: .345, bias: -.35, kind: 'wagon' }], solids: [[1970, 2200, 455], [2200, 2360, 700]], dogs: [[1500, 2280], [2240, 2800]] }]
 ]);
 
 WORLD('mine', { step: 'stone', fog: 'fog_mine', end: 'train' }, [
@@ -140,7 +162,11 @@ WORLD('mine', { step: 'stone', fog: 'fog_mine', end: 'train' }, [
     pairs: [{ a: [820, 960], b: [1380, 1560], y: 735, d: 195, g0: -195, s: 230 }], slabs: [{ x0: 1586, x1: 2110, top: 300, bot: 372, kind: 'shelf' }], solids: [[2110, 2250, 300], [2250, 2410, 620]], dogs: [[1640, 2230], [2160, 3080]] }],
   [3500, { // fire is carried on the brush, past the water, to the powder
     ground: G(3500), fires: [{ x: 420, y: 930 }], boxes: [{ x: 700, w: 110, h: 110, min: 560, max: 1510, kind: 'stone' }, { x: 1730, w: 92, h: 104, min: 1700, max: 2296, kind: 'powder' }], plates: [{ x: [1500, 1620] }, { fire: 1, mom: 1, x: [2000, 2090], y: 930 }], drips: [{ x0: 1190, x1: 1256, y0: 210, p: 3.6, w: 1.9, o: 0 }, { x0: 1840, x1: 1940, y0: 210, by: 0 }],
-    fuses: [{ by: 1, x0: 2046, x1: 2320, v: 150 }], links: [{ kind: 'door', look: 'wreck', x: 2400, w: 60, by: [], tall: 440 }], dogs: [[2300, 2760], [2700, 3280]] }]
+    fuses: [{ by: 1, x0: 2046, x1: 2320, v: 150 }], links: [{ kind: 'door', look: 'wreck', x: 2400, w: 60, by: [], tall: 440 }], dogs: [[2300, 2760], [2700, 3280]] }],
+  [3300, { // an empty tub bounces off. A full one does not
+    ground: G(3300), hooks: [{ x: 300, y: 130, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1 }, { x: 560, y: 130, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1 }], plates: [{ hook: 0 }, { hook: 1, hold: 2.8 }, { brush: 1, x: [650, 850], y: 930, at: [750, 764] }], hoppers: [{ by: 0, x: 1120, y: 330, n: 99, lim: 3, delay: .5, w: 84, kind: 'stone', dust: 1.1, min: 1000, max: 1300 }], tubs: [{ path: [[1120, 690], [1500, 900], [1580, 930], [1900, 930]], by: 1, jam: 2, hits: 0 }], links: [{ kind: 'door', look: 'wreck', x: 1978, w: 60, by: [], tall: 440 }], dogs: [[1000, 2450], [2350, 3080]] }],
+  [2700, { // the miners' way up: two rods, one goes down while the other goes up
+    ground: G(2700), movers: [[960, 900, 0], [1130, 730, 1], [960, 560, 0], [1130, 390, 1]].map(q => ({ kind: 'rung', x0: q[0] - 60, x1: q[0] - 60, y0: q[1], y1: q[1] - 170, w: 120, p: 5.2, o: q[2] * 2.6 })), solids: [[1290, 1620, 290], [1620, 1790, 610]], dogs: [[700, 1730], [1700, 2480]] }]
 ]);
 
 WORLD('train', { step: 'iron', fog: 'fog_train', end: 'circus', base: 800, kill: 1090, lead: 'box', scroll: 620 }, [
@@ -159,7 +185,12 @@ WORLD('train', { step: 'iron', fog: 'fog_train', end: 'circus', base: 800, kill:
     boxes: [{ x: 780, w: 110, h: 110, min: 640, max: 2368, kind: 'cratebox', flat: 1 }], dogs: [[1900, 2650], [2520, 3140]] }],
   [3300, { // it throws the lamp out of the man's hand as well
     ground: C(3300, 'box', [1180, 1340], [2620, 2790]), hooks: [{ x: 420, y: 0, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1, brake: 1 }], plates: [{ hook: 0 }], brakes: [{ by: 0, x0: 0, x1: 3000, v: 1000, g: 700, back: 0, dark: 4.4 }], flaps: [{ x: 1170, lip: 640 }, { x: 1440 }],
-    guard: { x: 1900, y: 800, dir: -1, from: 1540, to: 2420, wait: 0, dist: 0 }, boxes: [{ x: 640, w: 110, h: 110, min: 520, max: 2400, kind: 'cratebox', cover: 1, flat: 1 }], dogs: [[1400, 2560], [2500, 3140]] }]
+    guard: { x: 1900, y: 800, dir: -1, from: 1540, to: 2420, wait: 0, dist: 0 }, boxes: [{ x: 640, w: 110, h: 110, min: 520, max: 2400, kind: 'cratebox', cover: 1, flat: 1 }], dogs: [[1400, 2560], [2500, 3140]] }],
+  [3500, { // whatever hangs loose swings when the train brakes
+    ground: [[0, 1180, 800, 'box'], [1920, 2900, 800, 'box'], [2900, 3180, 440, 'coach'], [3180, 3500, 800, 'box']], hooks: [{ x: 640, y: 0, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1, brake: 1 }, { x: 1372, y: 60, len: 480, amp: 0, w: 1, loose: 1, brk: 0, drag: .035, f: 1800, push: .74, kind: 'crane', jib: 1970 }], plates: [{ hook: 0 }], brakes: [{ by: 0, x0: 0, x1: 3300, v: 900, g: 500, back: 0 }],
+    boxes: [{ x: 2130, w: 110, h: 110, min: 1980, max: 2780, kind: 'cratebox', flat: 1 }], dogs: [[1000, 2120], [2000, 3000], [2950, 3360]] }],
+  [3500, { // one pole, two gaps. He can only push; the train can do the rest
+    ground: [[0, 1100, 800, 'box'], [1400, 2200, 800, 'box'], [2500, 3500, 800, 'box']], hooks: [{ x: 1650, y: 0, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1, brake: 1 }], plates: [{ hook: 0 }], brakes: [{ by: 0, x0: 0, x1: 3000, v: 1000, g: 540, back: 0 }], boxes: [{ x: 360, w: 620, h: 60, min: 300, hand: 1070, max: 2130, kind: 'pole', long: 1, flat: 1 }], dogs: [[1000, 2050], [1900, 2700], [2600, 3360]] }]
 ]);
 
 WORLD('circus', { step: 'wood', fog: 'fog_circus', end: 'street' }, [
@@ -178,7 +209,11 @@ WORLD('circus', { step: 'wood', fog: 'fog_circus', end: 'street' }, [
     boxes: [{ x: 1516, w: 100, h: 100, min: 1330, max: 2196, stop: [900, 1550], kind: 'cratebox', flat: 1 }], solids: [[1710, 2300, 480, 'platform'], [2300, 2460, 120, 'platform'], [2460, 2620, 420, 'platform'], [2620, 2780, 690, 'platform']], dogs: [[1760, 2540], [2500, 3000]] }],
   [3200, { // a cannon, a rope, and a bridge that hangs on the rope
     ground: G(3200, [1800, 2150]), fires: [{ x: 420, y: 930 }], boxes: [{ x: 760, w: 130, h: 104, min: 640, max: 1600, kind: 'cannon' }], drips: [{ x0: 1150, x1: 1216, y0: 180, p: 3.4, w: 1.7, o: 0 }], plates: [{ fire: 1, mom: 1, box: 'cannon', x: [700, 780], y: 930 }], links: [{ kind: 'lift', look: 'bridge', at: [1800, 1500], to: [1800, 930], w: 350, v: 640, by: [] }],
-    shots: [{ by: 0, tx: 2060, ty: 640, link: 0, wait: 1.5 }], dogs: [[1500, 2460], [2300, 2980]] }]
+    shots: [{ by: 0, tx: 2060, ty: 640, link: 0, wait: 1.5 }], dogs: [[1500, 2460], [2300, 2980]] }],
+  [3300, { // a drum gives back what it is given, and a little more to him who jumps in time
+    ground: G(3300), boxes: [{ x: 430, w: 150, h: 90, min: 200, max: 2040, kind: 'drum', flat: 1 }], slabs: [{ x0: 900, x1: 1240, top: 470, bot: 510, kind: 'loft' }], hooks: [{ x: 1130, y: 20, len: 190, amp: 0, w: 1, kind: 'pull', pull: 1 }], plates: [{ hook: 0 }], links: [{ kind: 'door', look: 'bars', x: 1500, w: 46, by: [0], latch: 1 }], solids: [[2200, 2560, 360, 'platform'], [2560, 2720, 660, 'platform']], dogs: [[1300, 2640], [2600, 3100]] }],
+  [3700, { // this time he is the ball
+    ground: G(3700), fires: [{ x: 330, y: 930 }], plates: [{ fire: 1, mom: 1, x: [580, 660], y: 930 }], fuses: [{ by: 0, x0: 620, x1: 1170, v: 118 }], guns: [{ x: 1240, y: 930, fuse: 0, wedge: [1300, 1490], low: .42, high: 1.02, v: 1700 }], boxes: [{ x: 1700, w: 120, h: 80, min: 1335, max: 1860, kind: 'wedge', flat: 1 }], solids: [[2010, 2700, 500, 'platform'], [2700, 2860, 720, 'platform']], dogs: [[1500, 2560], [2500, 3500]] }]
 ]);
 
 WORLD('harbor', { step: 'wood', fog: 'fog_harbor', end: 'ship' }, [
@@ -195,7 +230,9 @@ WORLD('harbor', { step: 'wood', fog: 'fog_harbor', end: 'ship' }, [
   [3200, { // the sea comes and goes, and what floats goes up with it
     ground: G(3200), solids: [[440, 700, 765], [700, 1000, 600], [1900, 2300, 420], [2300, 2460, 690]], tanks: [{ x0: 1000, x1: 1900, lo: 800, tide: 190, flat: 1.9, dry: .4, p: 24, o: 2 }], boxes: [{ x: 1240, w: 120, h: 110, min: 1010, max: 1776, kind: 'cratebox', flat: 1 }], dogs: [[760, 2100], [2000, 2900]] }],
   [3400, { // black with soot, he is a shadow like any other. For a while
-    ground: G(3400), pipes: [{ x: 470, y: 610, s: 5.8 }, { x: 1950, y: 610, s: 5.8 }], floods: [{ x0: 780, x1: 1520, lx: 1150, ly: 360 }, { x0: 2260, x1: 2900, lx: 2580, ly: 360 }], solids: [[1180, 1290, 862, 'bollard']], drips: [{ x0: 2570, x1: 2630, y0: 260, p: 3.2, w: 1.5, o: 0 }], dogs: [[300, 1750], [1700, 3150]] }]
+    ground: G(3400), pipes: [{ x: 470, y: 610, s: 5.8 }, { x: 1950, y: 610, s: 5.8 }], floods: [{ x0: 780, x1: 1520, lx: 1150, ly: 360 }, { x0: 2260, x1: 2900, lx: 2580, ly: 360 }], solids: [[1180, 1290, 862, 'bollard']], drips: [{ x0: 2570, x1: 2630, y0: 260, p: 3.2, w: 1.5, o: 0 }], dogs: [[300, 1750], [1700, 3150]] }],
+  [3000, { // a bucket full of water is heavier than he is
+    ground: G(3000), pairs: [{ a: [1180, 1290], b: [1520, 1720], y: 680, d: 250, g0: -250, s: 230, tap: 0, own: .5 }], taps: [{ x: 1235, y: 316, by: 0 }], plates: [{ x: [640, 760] }], boxes: [{ x: 1560, w: 110, h: 110, min: 330, max: 1588, kind: 'stone', wt: 3.4 }], solids: [[1760, 2060, 430], [2060, 2220, 690]], dogs: [[1300, 2140], [2080, 2800]] }]
 ]);
 
 WORLD('ship', { step: 'wood', fog: 'fog_ship', end: 'roofs', sway: { p: 7, a: .03 } }, [
@@ -210,7 +247,11 @@ WORLD('ship', { step: 'wood', fog: 'fog_ship', end: 'roofs', sway: { p: 7, a: .0
   [2700, { ground: G(2700, [1330, 1540]), barrels: [{ x0: 460, x1: 1240, p: 7, o: 0, r: 46, kind: 'cannon' }, { x0: 1640, x1: 2240, p: 7, o: 1.5, r: 46, kind: 'cannon' }], pends: [{ x: 860, y: 160, len: 560, amp: .7, p: 3.5, o: 0, kind: 'sack' }], solids: [], thorns: [], dogs: [[300, 1260], [1100, 1620], [1550, 2540]] }],
   [3000, { ground: G(3000, [700, 1300], [1700, 2260]), water: [[700, 1300, 1000], [1700, 2260, 1000]], planks: row(6, 700, 100, { y: 930, hold: .42 }), tilts: [{ x: 1980, y: 910, h: 225, hi: .2, lo: -.2, bias: -.3, kind: 'board' }], rolls: [{ trig: 360, back: 700, to: 2700, v: 282, r: 120, kind: 'wave' }], solids: [[1480, 1560, 850], [2560, 2800, 640]], dogs: [[300, 620], [520, 1600], [1300, 2380], [2000, 2690]] }],
   [3100, { // the cargo is loose and rolls with the ship. He has to catch it on the right side
-    ground: G(3100), hooks: [{ x: 420, y: 130, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1 }], plates: [{ hook: 0 }, { x: [1560, 1812] }], links: [{ kind: 'pin', x: 1528, w: 26, by: [0], inv: 1 }, { kind: 'door', look: 'bars', x: 1980, w: 46, by: [1] }], boxes: [{ x: 900, w: 150, h: 118, min: 640, max: 1662, sway: 5.2, kind: 'cargo', flat: 1 }], dogs: [[1900, 2600], [2500, 2960]] }]
+    ground: G(3100), hooks: [{ x: 420, y: 130, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1 }], plates: [{ hook: 0 }, { x: [1560, 1812] }], links: [{ kind: 'pin', x: 1528, w: 26, by: [0], inv: 1 }, { kind: 'door', look: 'bars', x: 1980, w: 46, by: [1] }], boxes: [{ x: 900, w: 150, h: 118, min: 640, max: 1662, sway: 5.2, kind: 'cargo', flat: 1 }], dogs: [[1900, 2600], [2500, 2960]] }],
+  [3200, { // the wind does nothing for him until there is a sail
+    ground: G(3200, [1200, 1960]), hooks: [{ x: 440, y: 130, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1 }, { x: 1395, y: 100, len: 480, amp: 0, w: 1, loose: 1, sail: 0, drag: .5, f: 1500, kind: 'boom' }], plates: [{ hook: 0, hold: 1.7 }, { brush: 1, x: [560, 770], y: 930, at: [668, 764] }], links: [{ kind: 'sail', look: 'sail', x: 1395, by: [0], jam: 1 }], winds: [{ x0: 900, x1: 2200, p: 6.4, on: 2.5, o: 0, f: 0 }], dogs: [[1000, 2130], [2060, 3000]] }],
+  [3200, { // the first ball has to fall, so that the next one can go on
+    ground: [[0, 1180, 930], [1180, 1290, 1026], [1290, 3200, 930]], hooks: [{ x: 340, y: 130, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1 }], plates: [{ hook: 0 }, { x: [1660, 1780] }], hoppers: [{ by: 0, x: 640, y: 380, n: 99, lim: 3, delay: .5, w: 96, clear: 130, kind: 'shot', min: 590, max: 1850, more: { sway: 5.2, lies: 1 } }], links: [{ kind: 'door', look: 'bars', x: 2060, w: 46, by: [1], latch: 1 }], dogs: [[1500, 2460], [2400, 3000]] }]
 ]);
 
 WORLD('clock', { step: 'iron', fog: 'fog_clock', end: 'ice' }, [
@@ -228,7 +269,11 @@ WORLD('clock', { step: 'iron', fog: 'fog_clock', end: 'ice' }, [
     ground: G(3000, [1190, 1810]), tilts: [{ x: 1500, y: 930, h: 306, p: 10, o: 1.1, halt: 0, kind: 'hand' }], plates: [{ x: [620, 740] }], boxes: [{ x: 330, w: 110, h: 110, min: 230, max: 880, kind: 'weightbox' }], dogs: [[1000, 2100], [2000, 2860]] }],
   [3600, { // wound up with a stone on it and held by the brush, the lift waits for him
     ground: G(3600), hooks: [{ x: 420, y: 130, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1 }], plates: [{ hook: 0, hold: 2.8 }, { brush: 1, x: [560, 770], y: 930, at: [668, 764] }, { x: [1560, 1680], y: 470 }, { brush: 1, x: [2670, 2910], y: 930, at: [2790, 790], r: 84, bar: 0 }],
-    links: [{ kind: 'lift', at: [1010, 930], to: [1010, 468], w: 250, h: 22, by: [0], v: 210, back: 60, jam: 1 }, { kind: 'door', look: 'bars', x: 2420, w: 46, by: [2] }], slabs: [{ x0: 1266, x1: 1960, top: 470, bot: 512, kind: 'gantry' }], solids: [[1960, 2120, 700]], boxes: [{ x: 900, w: 110, h: 110, min: 870, max: 1760, stop: [800, 1090], kind: 'stone' }], press: [{ x: 2790, w: 100, p: .56, o: 0, fast: 1, jam: 3 }], dogs: [[2300, 2600], [2560, 3300]] }]
+    links: [{ kind: 'lift', at: [1010, 930], to: [1010, 468], w: 250, h: 22, by: [0], v: 210, back: 60, jam: 1 }, { kind: 'door', look: 'bars', x: 2420, w: 46, by: [2] }], slabs: [{ x0: 1266, x1: 1960, top: 470, bot: 512, kind: 'gantry' }], solids: [[1960, 2120, 700]], boxes: [{ x: 900, w: 110, h: 110, min: 870, max: 1760, stop: [800, 1090], kind: 'stone' }], press: [{ x: 2790, w: 100, p: .56, o: 0, fast: 1, jam: 3 }], dogs: [[2300, 2600], [2560, 3300]] }],
+  [3200, { // one wheel is missing. Of the two that lie about only one is large enough
+    ground: G(3200), slabs: [{ x0: 430, x1: 900, top: 520, bot: 562, kind: 'gantry' }], boxes: [{ x: 1000, w: 110, h: 110, min: 200, max: 1580, kind: 'wheel', toss: 20 }, { x: 690, y: 520, w: 160, h: 160, min: 640, max: 1540, kind: 'wheel', toss: 60 }], cogs: [{ x: 1300, top: 700, need: 160, drive: [1180, 760, 70], next: [1420, 760, 70] }], plates: [{ cog: 0 }], links: [{ kind: 'lift', at: [1700, 930], to: [1700, 430], w: 210, by: [0], v: 58, back: 110 }], solids: [[1930, 2200, 430], [2200, 2360, 690]], dogs: [[1500, 2280], [2240, 3000]] }],
+  [3200, { // a great bell cannot be pulled, but it can be swung
+    ground: G(3200), hooks: [{ x: 1310, y: 90, len: 490, amp: 0, w: 1, rope: 1, kind: 'rope' }], bells: [{ x: 1500, y: 120, w: 2.1, pull: .62, arm: -190, reach: .82, rope: 0, hits: 0 }], links: [{ kind: 'door', look: 'wreck', x: 1786, w: 60, by: [], tall: 690 }], dogs: [[1000, 2250], [2160, 3000]] }]
 ]);
 
 WORLD('ice', { step: 'snow', fog: 'fog_ice', end: 'snow' }, [
@@ -247,7 +292,11 @@ WORLD('ice', { step: 'snow', fog: 'fog_ice', end: 'snow' }, [
     plates: [{ x: [1775, 1888] }], links: [{ kind: 'door', look: 'stone', x: 2430, w: 56, by: [0] }], dogs: [[2050, 2700], [2600, 3200]] }],
   [3600, { // fire against ice, and the wind against the fire
     ground: G(3600), fires: [{ x: 420, y: 930, burn: 27 }], winds: [{ x0: 770, x1: 1040, p: 5, on: 1.7, o: 0, f: 240 }, { x0: 1620, x1: 1960, p: 4.2, on: 3.7, o: 1, f: -240, wall: 1 }], links: [{ kind: 'door', look: 'icewall', x: 1250, w: 74, by: [], melt: 1.6, tall: 470 }, { kind: 'door', look: 'icewall', x: 2420, w: 74, by: [], melt: 1.8, tall: 470 }],
-    boxes: [{ x: 1500, w: 110, h: 110, min: 1360, max: 2130, kind: 'cratebox' }], dogs: [[2300, 2800], [2700, 3380]] }]
+    boxes: [{ x: 1500, w: 110, h: 110, min: 1360, max: 2130, kind: 'cratebox' }], dogs: [[2300, 2800], [2700, 3380]] }],
+  [3300, { // a snowball gets bigger with every turn: small enough for the branch, large enough for the wall
+    ground: G(3300), slick: [[990, 1420]], slabs: [{ x0: 1130, x1: 1260, top: -60, bot: 836, kind: 'frozen' }], boxes: [{ x: 620, y: 930, w: 64, h: 64, min: 330, max: 2030, kind: 'snowball', grow: 150, again: [620, 200] }], solids: [[2190, 2460, 474], [2460, 2620, 700]], dogs: [[1500, 2540], [2500, 3100]] }],
+  [3200, { // water that is left alone turns into a floor
+    ground: [[0, 900, 930], [900, 1410, 1060], [1410, 3200, 930]], thorns: [[910, 1400, 1060]], hooks: [{ x: 420, y: 130, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1 }], plates: [{ hook: 0 }], tanks: [{ x0: 900, x1: 1410, lo: 1056, hi: 936, by: [0], up: 40, down: 46, look: 'sluice' }], frosts: [{ tank: 0, t: 2.6 }], taps: [{ x: 950, y: 520, by: 0, stand: -1 }], boxes: [{ x: 640, w: 110, h: 110, min: 480, max: 1660, kind: 'cratebox', keep: 1, flat: 1 }], solids: [[1780, 2060, 474], [2060, 2220, 700]], dogs: [[700, 2140], [2100, 3000]] }]
 ]);
 
 // Inside the walls of the city. Between two rooms there is only the way the smoke goes; the dog is small enough for the mouse hole
@@ -270,7 +319,9 @@ WORLD('flues', { step: 'stone', fog: 'fog_flues', end: 'clock' }, [
   [3300, { // what falls down a chimney lands in the kitchen
     ground: [[0, 1500, 930], [1500, 1612, 1040], [1612, 3300, 930]], slabs: [BR(820, 920, 400, 770), BR(1000, 1500, 400, 770), BR(1612, 1900, 400, 770), BR(1900, 2380, -60, 690)], flues: [FL(920, 400)], boxes: [{ x: 1240, y: 400, w: 110, h: 110, min: 1030, max: 1780, kind: 'stone', toss: 0 }], plates: [{ x: [1504, 1608], y: 1038 }], links: [{ kind: 'door', look: 'stone', x: 2100, w: 60, open: 690, sill: 690, by: [0] }], dogs: [[500, 1100], [1000, 1800], [2300, 2760]] }],
   [4000, { // everything a sweep knows
-    ground: G(4000), pipes: [{ x: 430, y: 600, s: 5.6 }, { x: 1960, y: 60, s: 5.6 }], floods: [{ x0: 720, x1: 1330, lx: 1025, ly: 330 }, { x0: 2200, x1: 2740, lx: 2470, ly: 20, floor: 330 }], slabs: [BR(1540, 1640, 330, 770), BR(1720, 2900, 330), BR(2980, 3500, -60, 770)], flues: [FL(1640, 330), FL(2900, 330, -1)], gusts: [{ flue: 0, y: 930, p: 8.4, w: 1.5, o: 0 }, { flue: 1, y: 930, p: 8.4, w: 1.5, o: 2 }], dogs: [[300, 1450], [1500, 3700]] }]
+    ground: G(4000), pipes: [{ x: 430, y: 600, s: 5.6 }, { x: 1960, y: 60, s: 5.6 }], floods: [{ x0: 720, x1: 1330, lx: 1025, ly: 330 }, { x0: 2200, x1: 2740, lx: 2470, ly: 20, floor: 330 }], slabs: [BR(1540, 1640, 330, 770), BR(1720, 2900, 330), BR(2980, 3500, -60, 770)], flues: [FL(1640, 330), FL(2900, 330, -1)], gusts: [{ flue: 0, y: 930, p: 8.4, w: 1.5, o: 0 }, { flue: 1, y: 930, p: 8.4, w: 1.5, o: 2 }], dogs: [[300, 1450], [1500, 3700]] }],
+  [3300, { // a fire lives on air. Who shuts every hole puts it out
+    ground: G(3300), slabs: [BR(900, 1000, 330, 770), BR(1080, 1560, 330), BR(1640, 2300, -60, 640)], flues: [FL(1000, 330), FL(1560, 330, -1)], boxes: [{ x: 640, w: 170, h: 64, min: 300, max: 700, kind: 'slab', flat: 1 }], hooks: [{ x: 1320, y: -110, len: 180, foot: 332, amp: 0, w: 1, kind: 'pull', pull: 1 }], plates: [{ hook: 0, hold: 12 }], hearths: [{ x0: 1810, x1: 1990, y: 930, inlets: [{ x0: 420, x1: 540, y: 930 }, { by: 0, x0: 1420, x1: 1490, y: 330 }] }], grates: [[416, 544, 930]], dogs: [[560, 820], [1680, 2500], [2440, 3000]] }]
 ]);
 
 const ORDER = 'forest swamp cave valley river village wheat mine train circus street house under factory harbor ship roofs flues clock ice snow'.split(' ').filter(n => LEVELS[n]);
