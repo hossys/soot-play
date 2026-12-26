@@ -123,7 +123,7 @@ WORLD('river', { step: 'earth', fog: 'fog_river', end: 'village' }, [
     links: [{ kind: 'door', look: 'planks', x: 2380, w: 46, by: [1, 2], all: 1 }], dogs: [[220, 1420], [1000, 2220], [2300, 2720], [2650, 3160]] }]
 ]);
 
-WORLD('wheat', { step: 'earth', fog: 'fog_wheat', end: 'mine' }, [
+WORLD('wheat', { step: 'straw', fog: 'fog_wheat', end: 'mine' }, [
   [2400, { ground: G(2400, [1460, 1690]), solids: [[620, 640, 850], [2020, 2040, 850]], crows: [{ trig: 760, x: 1040, y: 640 }, { trig: 1000, x: 1300, y: 640 }, { trig: 1780, x: 2140, y: 640 }], thorns: [[1180, 1240]], dogs: [[300, 540], [560, 1390], [1360, 1900], [1960, 2280]] }],
   [2700, { ground: G(2700), guard: { x: 1500, dir: 1, from: 700, to: 2150, wait: 0, dist: 0 }, hide: [[640, 860, 'wheat'], [1130, 1360, 'wheat'], [1640, 1870, 'wheat'], [2120, 2330, 'wheat']], dogs: [[300, 520], [480, 1000], [980, 1500], [1500, 2560]] }],
   [2700, { ground: G(2700), solids: [[330, 960, 620, 'loft'], [1560, 2000, 420, 'barn']].slice(1), slabs: [{ x0: 430, x1: 850, top: 690, bot: 724, kind: 'loft' }], boxes: [{ x: 1130, w: 110, h: 110, min: 800, max: 1400, kind: 'hay' }, { x: 560, y: 690, w: 110, h: 110, min: 540, max: 1400, kind: 'hay', toss: 14, again: [560, -140] }], plates: [{ x: [860, 980] }], links: [{ kind: 'door', look: 'planks', x: 770, w: 28, floor: 690, open: 470, by: [0], up: .4 }], dogs: [[300, 1300], [1200, 1900], [2000, 2580]] }],
