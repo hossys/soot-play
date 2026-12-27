@@ -12,8 +12,8 @@ const UI = (() => {
   const place = () => { const s = saved(), n = s && s.level === LAST && s.check >= COUNT[LAST] - 1 && ORDER.find(unseen); return n ? { level: n, check: did(n) } : s; };
   // An update may add stages to a chapter that is long behind him. He plays what is new in one chapter after the other and is then brought back to where he was
   const tour = () => { if (!get('back') && saved()) put('back', saved()); }, next = (n, to) => { const b = get('back'); if (!b || !LEVELS[b.level]) return [to, 0]; const q = ORDER.slice(ORDER.indexOf(n) + 1).find(unseen); if (q) return [q, did(q)]; put('back', null); return [b.level, b.check]; };
-  // a chapter is behind him when he has seen all of it and what comes after it; the last one, when the end has come
-  if (did(LAST) >= COUNT[LAST] && !saved() && !get('end')) put('end', 1); const over = n => did(n) >= COUNT[n] && (n === LAST ? !!get('end') : later(n));
+  // a chapter is behind him when he has seen what comes after it, also if an update has made it longer since: what he has read once stays readable. The last one, when the end has come
+  if (did(LAST) >= COUNT[LAST] && !saved() && !get('end')) put('end', 1); const over = n => n === LAST ? did(n) >= COUNT[n] && !!get('end') : later(n);
   // the chapters whose chains have already come off. The chains of a new one fall before his eyes
   let loose = get('loose'); if (!loose) put('loose', loose = ORDER.filter(free));
   const nth = n => ORDER.indexOf(n) + 1, at = (n, c) => FIRST[n] + c + 1;
