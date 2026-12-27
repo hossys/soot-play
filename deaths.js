@@ -48,6 +48,8 @@ const DYING = W => { // W: what the game lends: him, the world he is in, the pen
     stab: { end: 2.7, muscles(R, t) { if (t > .5 && t < 1.5) shiver(R, (1.5 - t) * .9); return t < .10 ? [POSE.jolt, .2, 1] : t < .55 ? [POSE.fold, .11 * (1 - (t - .1) / .45), 1] : null; } },
     // pressed under a weight: he tries to hold it, then only a hand moves
     crush: { end: 2.1, muscles(R, t) { if (t > .55 && t < .62 || t > .95 && t < 1.0) for (const k of ['h1', 'h0']) { R.p[k].px -= R_(-.7, 1.3) * (R.p[k].x > R.p.sho.x ? 1 : -1); R.p[k].py += 1.5; } return t < .12 && [POSE.under, .16, 0]; } },
+    // an iron slide drives him against the wall. He hangs over it while it holds him, a hand feels for something; when it is drawn back he drops
+    pinch: { end: 2.8, muscles(R, t) { const k = R.by, d = k && k.d; if (d && k.u < .55 && R.t < 1.5) { const y = d.top + 4, n = R.pn ||= ['head', 'sho', 'mid', 'hip', 'k1', 'a1'].reduce((a, b) => Math.abs(R.p[b].y - y) < Math.abs(R.p[a].y - y) ? b : a), o = R.p[n]; o.x = mx(o.x, d.x1 + 8, .6); o.y = mx(o.y, y, .35); o.px = o.x; o.py = o.y; if (t > .3 && t < 1) shiver(R, 1.1 - t); } return t < .10 && [POSE.jolt, .12, 0]; } },
     // the wolf has him: down on his back, hands against its jaws, legs kicking; it shakes him; he goes limp and is dragged
     bite: { end: 2.9, muscles(R, t) { const w = R.by; if (w) maul(R, w, t); return t < .3 ? [POSE.recoil, .05, 1] : null; } },
     // the great spider has him between its jaws; he reaches for the ground
