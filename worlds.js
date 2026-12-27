@@ -30,7 +30,9 @@ WORLD.more('forest', 8400, [
     links: [{ kind: 'door', look: 'planks', x: 1640, w: 44, open: 690, by: [0], low: 1, up: 2.2, down: .5 }, { kind: 'lift', look: 'planks', at: [1270, 640], to: [1270, 330], w: 200, by: [1], v: 120, back: 150 }], prowls: [{ x0: -240, home: 1790, from: 2060, see0: -80, see1: 2420 }], dogs: [[1500, 2640], [2560, 2980]] }],
   [3100, { // the beast must come out so that he can go in: it runs at him, under him and away
     ground: G(3100), back: [{ img: 'trunk_f', x: 590, y: 946 }], slabs: [{ x0: 380, x1: 800, top: 640, bot: 688, kind: 'bough' }, { x0: 950, x1: 1150, top: 570, bot: 694, kind: 'arch' }], solids: [[2260, 2440, 500], [2440, 2600, 700]], hooks: [{ x: 270, y: 130, len: 200, amp: 0, w: 1, kind: 'pull', pull: 1 }], plates: [{ hook: 0, hold: 3.4 }],
-    links: [{ kind: 'door', look: 'planks', x: 1030, w: 44, floor: 930, open: 690, sill: 690, by: [0], low: 1, down: .4 }], prowls: [{ x0: -240, home: 1360, see0: -40, see1: 2220 }], boxes: [{ x: 1560, w: 110, h: 110, min: 1210, max: 2150, kind: 'log' }], dogs: [[1900, 2350], [2300, 2860]] }]
+    links: [{ kind: 'door', look: 'planks', x: 1030, w: 44, floor: 930, open: 690, sill: 690, by: [0], low: 1, down: .4 }], prowls: [{ x0: -240, home: 1360, see0: -40, see1: 2220 }], boxes: [{ x: 1560, w: 110, h: 110, min: 1210, max: 2150, kind: 'log' }], dogs: [[1900, 2350], [2300, 2860]] }],
+  [3600, { // the old one is blind. She sits on her threads and listens: whoever runs on the silk, she finds; what stands in his way, she breaks for him
+    ground: G(3600, [2210, 2325]), nests: [{ x0: 640, x1: 2860, rest: 1720 }], silks: [{ x0: 640, x1: 905 }, { x0: 1240, x1: 1560, hits: 0 }, { x0: 1960, x1: 2210, legs: 2 }, { x0: 2325, x1: 2830, legs: 2 }], drops: [{ trig: 230, x: 772, y: 60, w: 190, h: 70, kind: 'branch', wait: .35 }], links: [{ kind: 'door', look: 'wreck', x: 1560, w: 60, by: [], tall: 440 }], dogs: [] }]
 ]);
 WORLD.more('swamp', 7740, [
   [3200, { // the water carries what he cannot lift. Both trunks must lie on the stones when it has gone
@@ -167,7 +169,9 @@ WORLD('mine', { step: 'stone', fog: 'fog_mine', end: 'train' }, [
   [3300, { // an empty tub bounces off. A full one does not
     ground: G(3300), hooks: [{ x: 300, y: 130, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1 }, { x: 560, y: 130, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1 }], plates: [{ hook: 0 }, { hook: 1, hold: 2.8 }, { brush: 1, x: [650, 850], y: 930, at: [750, 764] }], hoppers: [{ by: 0, x: 1120, y: 330, n: 99, lim: 3, delay: .5, w: 84, kind: 'stone', dust: 1.1, min: 1000, max: 1300 }], tubs: [{ path: [[1120, 690], [1500, 900], [1580, 930], [1900, 930]], by: 1, jam: 2, hits: 0 }], links: [{ kind: 'door', look: 'wreck', x: 1978, w: 60, by: [], tall: 440 }], dogs: [[1000, 2450], [2350, 3080]] }],
   [2700, { // the miners' way up: two rods, one goes down while the other goes up
-    ground: G(2700), movers: [[960, 900, 0], [1130, 730, 1], [960, 560, 0], [1130, 390, 1]].map(q => ({ kind: 'rung', x0: q[0] - 60, x1: q[0] - 60, y0: q[1], y1: q[1] - 170, w: 120, p: 5.2, o: q[2] * 2.6 })), solids: [[1290, 1620, 290], [1620, 1790, 610]], dogs: [[700, 1730], [1700, 2480]] }]
+    ground: G(2700), movers: [[960, 900, 0], [1130, 730, 1], [960, 560, 0], [1130, 390, 1]].map(q => ({ kind: 'rung', x0: q[0] - 60, x1: q[0] - 60, y0: q[1], y1: q[1] - 170, w: 120, p: 5.2, o: q[2] * 2.6 })), solids: [[1290, 1620, 290], [1620, 1790, 610]], dogs: [[700, 1730], [1700, 2480]] }],
+  [3560, { // a white moth sits down on his face. It wants the light: whoever wears it has to go there, too. The last lamp has to go out
+    ground: G(3560, [560, 682], [1290, 1412]), dark: [[110, 3140, .89]], lights: [[330, 0], [980, 1], [1780, 2], [2500, 3]].map(q => ({ x: q[0], y: 512, r: 330, hook: q[1] })), hooks: [330, 980, 1780, 2500].map(x => ({ x, y: 562, len: 44, amp: 0, w: 1, kind: 'pull', pull: 1 })), press: [{ x: 2160, w: 130, p: 2.9, o: 0 }], masks: [{ x: 790, lx: 980, to: 2720, x0: 120, x1: 3260, rest: 1780 }] }]
 ]);
 
 WORLD('train', { step: 'iron', fog: 'fog_train', end: 'circus', base: 800, kill: 1090, lead: 'box', scroll: 620 }, [
@@ -214,11 +218,10 @@ WORLD('circus', { step: 'wood', fog: 'fog_circus', end: 'street' }, [
   [3300, { // a drum gives back what it is given, and a little more to him who jumps in time
     ground: G(3300), boxes: [{ x: 430, w: 150, h: 90, min: 200, max: 2040, kind: 'drum', flat: 1 }], slabs: [{ x0: 900, x1: 1240, top: 470, bot: 510, kind: 'loft' }], hooks: [{ x: 1130, y: 20, len: 190, amp: 0, w: 1, kind: 'pull', pull: 1 }], plates: [{ hook: 0 }], links: [{ kind: 'door', look: 'bars', x: 1500, w: 46, by: [0], latch: 1 }], solids: [[2200, 2560, 360, 'platform'], [2560, 2720, 660, 'platform']], dogs: [[1300, 2640], [2600, 3100]] }],
   [3700, { // this time he is the ball
-    ground: G(3700), fires: [{ x: 330, y: 930 }], plates: [{ fire: 1, mom: 1, x: [580, 660], y: 930 }], fuses: [{ by: 0, x0: 620, x1: 1170, v: 118 }], guns: [{ x: 1240, y: 930, fuse: 0, wedge: [1300, 1490], low: .42, high: 1.02, v: 1700 }], boxes: [{ x: 1700, w: 120, h: 80, min: 1335, max: 1860, kind: 'wedge', flat: 1 }], solids: [[2010, 2700, 500, 'platform'], [2700, 2860, 720, 'platform']], dogs: [[1500, 2560], [2500, 3500]] }]
-].concat(SOON ? [
+    ground: G(3700), fires: [{ x: 330, y: 930 }], plates: [{ fire: 1, mom: 1, x: [580, 660], y: 930 }], fuses: [{ by: 0, x0: 620, x1: 1170, v: 118 }], guns: [{ x: 1240, y: 930, fuse: 0, wedge: [1300, 1490], low: .42, high: 1.02, v: 1700 }], boxes: [{ x: 1700, w: 120, h: 80, min: 1335, max: 1860, kind: 'wedge', flat: 1 }], solids: [[2010, 2700, 500, 'platform'], [2700, 2860, 720, 'platform']], dogs: [[1500, 2560], [2500, 3500]] }],
   [3000, { // the room turns, not he: the way he came in is the way out, half a turn later
     ground: G(3000), rooms: [{ x: 1200, y: 580 }], hooks: [{ x: 1200, y: 580, len: -10, amp: 0, w: 1, kind: 'axle' }], boxes: [{ x: 1330, w: 110, h: 110, min: 930, max: 1390, kind: 'chest', keep: 0 }], dogs: [[300, 520], [330, 2260], [2100, 2800]] }]
-] : []));
+]);
 
 WORLD('harbor', { step: 'wood', fog: 'fog_harbor', end: 'ship' }, [
   [2700, { ground: [[0, 250, 930], [250, 480, 880], [480, 2140, 1052, 'mud'], [2140, 2440, 880], [2440, 2700, 930]], solids: [[830, 940, 858, 'bollard'], [1270, 1380, 858, 'bollard'], [1700, 1810, 858, 'bollard']], tanks: [{ x0: 480, x1: 2140, lo: 977, tide: 86, p: 8.4, o: 0 }], dogs: [[300, 420], [400, 880], [860, 1755], [1700, 2520]] }],
@@ -300,13 +303,12 @@ WORLD('ice', { step: 'snow', fog: 'fog_ice', end: 'snow' }, [
   [3300, { // a snowball gets bigger with every turn: small enough for the branch, large enough for the wall
     ground: G(3300), slick: [[990, 1420]], slabs: [{ x0: 1130, x1: 1260, top: -60, bot: 836, kind: 'frozen' }], boxes: [{ x: 620, y: 930, w: 64, h: 64, min: 330, max: 2030, kind: 'snowball', grow: 150, again: [620, 200] }], solids: [[2190, 2460, 474], [2460, 2620, 700]], dogs: [[1500, 2540], [2500, 3100]] }],
   [3200, { // water that is left alone turns into a floor
-    ground: [[0, 900, 930], [900, 1410, 1060], [1410, 3200, 930]], thorns: [[910, 1400, 1060]], hooks: [{ x: 420, y: 130, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1 }], plates: [{ hook: 0 }], tanks: [{ x0: 900, x1: 1410, lo: 1056, hi: 936, by: [0], up: 40, down: 46, look: 'sluice' }], frosts: [{ tank: 0, t: 2.6 }], taps: [{ x: 950, y: 520, by: 0, stand: -1 }], boxes: [{ x: 640, w: 110, h: 110, min: 480, max: 1660, kind: 'cratebox', keep: 1, flat: 1 }], solids: [[1780, 2060, 474], [2060, 2220, 700]], dogs: [[700, 2140], [2100, 3000]] }]
-].concat(SOON ? [
+    ground: [[0, 900, 930], [900, 1410, 1060], [1410, 3200, 930]], thorns: [[910, 1400, 1060]], hooks: [{ x: 420, y: 130, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1 }], plates: [{ hook: 0 }], tanks: [{ x0: 900, x1: 1410, lo: 1056, hi: 936, by: [0], up: 40, down: 46, look: 'sluice' }], frosts: [{ tank: 0, t: 2.6 }], taps: [{ x: 950, y: 520, by: 0, stand: -1 }], boxes: [{ x: 640, w: 110, h: 110, min: 480, max: 1660, kind: 'cratebox', keep: 1, flat: 1 }], solids: [[1780, 2060, 474], [2060, 2220, 700]], dogs: [[700, 2140], [2100, 3000]] }],
   [4500, { // under the ice he is light, and heavy with a stone in his arms
     ground: G(4500), solids: [[420, 600, 800], [600, 800, 676], [800, 1000, 560], [3700, 3860, 560], [3860, 4020, 690], [4020, 4180, 810]],
     lakes: [{ x: 0, x0: 1000, x1: 3700, y: 560, thin: [[1160, 1590, [1, 0], 1], [3240, 3450]], ridge: [[1590, 1730, 411]], keels: [[1690, 1840, 690], [2230, 2490, 822, 'boat']], air: [[1890, 2040], [2590, 2750]], clear: [[2070, 2180]], stones: [[2134], [3345, 46]], trunk: [3345, 1, 1] }],
     dogs: [[300, 900], [760, 1950], [1500, 2350], [2000, 2760], [2400, 3120], [3440, 3640], [3700, 4320]] }]
-] : []));
+]);
 
 // Inside the walls of the city. Between two rooms there is only the way the smoke goes; the dog is small enough for the mouse hole
 const BR = (x0, x1, top, bot = 862) => ({ x0, x1, top, bot, kind: 'brick' }), FL = (x0, top, out = 1, more) => ({ x0, x1: x0 + 80, top, bot: 770, out, ...more });
