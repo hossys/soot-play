@@ -79,7 +79,7 @@ const DYING = W => { // W: what the game lends: him, the world he is in, the pen
         : p.mid.y > y - 4 ? [POSE.float, .024 * cl((t - 2.2) / 1.1, .08, 1), 0, w => { const s = sin(t * 1.1) * .10, u = cl((t - 2.2) / 1.2, 0, 1); w.arms = [[mx(-1.5, .34, u) + s, .30], [mx(2.0, -.05, u) - s, .30]]; }] : null; } }
   };
   // ---------- what the acts use
-  function shiver(R, k) { for (const n of ['h0', 'h1', 'a0', 'a1', 'head']) { const o = R.p[n]; o.px += R_(-.55, .55) * k; o.py += R_(-.55, .55) * k; } }
+  function shiver(R, k) { k *= .35; /* barely */ for (const n of ['h0', 'h1', 'a0', 'a1', 'head']) { const o = R.p[n]; o.px += R_(-.55, .55) * k; o.py += R_(-.55, .55) * k; } }
   function kick(R, t, k) { R.p.a0.px -= sin(t * 14) * k * R.d; R.p.a0.py += cos(t * 14) * k * .7; R.p.a1.px += sin(t * 14) * k * R.d; R.p.a1.py -= cos(t * 14) * k * .7; }
   function spray(x, y, s) { for (let i = 0; i < 3; i++) W.flakes.push({ x, y, vx: s * R_(60, 420), vy: -R_(20, 380), s: R_(2, 5), g: R_(3, 8), t: 0, d: R_(.4, .9), a: .9, w: R_(0, 6) }); }
   function vapour(R) { const o = R.p[LIMBS[Math.floor(R_(0, 11))]]; W.flakes.push({ x: o.x, y: o.y, vx: R_(-12, 12), vy: -R_(30, 70), s: R_(5, 10), g: R_(20, 34), t: 0, d: R_(.7, 1.3), a: .35, w: R_(0, 6) }); }
@@ -100,7 +100,7 @@ const DYING = W => { // W: what the game lends: him, the world he is in, the pen
     A.begin && A.begin(R); return R;
   }
   // the played part: joint by joint from where he was into the first pose, then from pose to pose. The boots stay on the ground he stands on
-  function played(R, dt) { const K = R.A.play, t = R.t, last = K[K.length - 1][0]; let i = 0; while (i < K.length - 1 && t > K[i][0]) i++; const b = POSE[K[i][1]], t0 = i ? K[i - 1][0] : 0, u = soft(cl((t - t0) / (K[i][0] - t0), 0, 1)), P0 = i ? POSE[K[i - 1][1]] : null, m = spots(P0 ? lerpAll(P0, b, u) : b), jit = R.how === 'burn' || R.how === 'swarm' || R.how === 'peck' ? sin(t * 41) * 1.6 : R.how === 'light' ? sin(t * 47) * .7 : 0;
+  function played(R, dt) { const K = R.A.play, t = R.t, last = K[K.length - 1][0]; let i = 0; while (i < K.length - 1 && t > K[i][0]) i++; const b = POSE[K[i][1]], t0 = i ? K[i - 1][0] : 0, u = soft(cl((t - t0) / (K[i][0] - t0), 0, 1)), P0 = i ? POSE[K[i - 1][1]] : null, m = spots(P0 ? lerpAll(P0, b, u) : b), jit = R.how === 'burn' || R.how === 'swarm' || R.how === 'peck' ? sin(t * 41) * .6 : R.how === 'light' ? sin(t * 47) * .25 : 0;
     for (const n of LIMBS) { let x = m[n][0], y = m[n][1]; if (!i) { x = mx(R.from[n][0], x, u); y = mx(R.from[n][1], y, u); } if (/h|e|sho/.test(n)) { x += jit; y += jit * .6; } const o = R.p[n]; o.px = o.x; o.py = o.y; const X = R.x0 + R.d * x, Y = R.y0 + y; o.vx = (X - o.x) / Math.max(dt, .008); o.vy = (Y - o.y) / Math.max(dt, .008); o.x = X; o.y = Y; }
     const na = i ? m.nod : mx(R.fromNod, m.nod, u); R.nod = na; R.nodSet = 1; const a = (i ? m.a : mx(R.fromA, m.a, u)) - .52, c = R.p.mid, ux = R.d * sin(a), uy = -cos(a); for (const [n, l] of [['b0', -25], ['b1', 57]]) { const o = R.p[n]; o.px = o.x; o.py = o.y; o.x = c.x - 5 * R.d * cos(a + .52) + ux * l; o.y = c.y - 5 * sin(a + .52) + uy * l; o.vx = o.vy = 0; }
     if (t >= last) { R.ft = 0; R.free = t; R.nodSet = 0; const f = R.how === 'peck' ? [-150, -40] : [120, 0]; for (const [n, o] of Object.entries(R.p)) { const up = cl(-(o.y - R.y0) / 90, 0, 1.4); o.px = o.x - (cl(o.vx || 0, -160, 160) * .6 + R.d * f[0] * up) / 120; o.py = o.y - (cl(o.vy || 0, -160, 160) * .6 + f[1]) / 120; } } }
