@@ -288,7 +288,7 @@ WORLD('clock', { step: 'iron', fog: 'fog_clock', end: 'ice', rev: 1, order: [0, 
     links: [{ kind: 'door', look: 'bars', x: 518, w: 36, floor: 720, open: 516, by: [0], up: .7, down: 1.6 }, { kind: 'door', look: 'wreck', x: 1650, w: 60, by: [], tall: 690 }], flaps: [{ x: 1130, lip: 300 }] }]
 ]);
 
-WORLD('ice', { step: 'snow', fog: 'fog_ice', end: 'snow' }, [
+WORLD('ice', { step: 'snow', fog: 'fog_ice', end: 'snow', rev: 1, order: [0, 10, 6, 15, 4, 12, 16, 11, 9, 13, 14] }, [
   [2600, { ground: G(2600, [920, 1110], [1840, 2030]), slick: [[280, 920], [1110, 1840], [2030, 2400]], thorns: [[1420, 1480], [2200, 2260]], dogs: [[300, 820], [700, 1240], [1100, 1740], [1600, 2480]] }],
   [2800, { ground: G(2800, [520, 1320], [1500, 2200]), water: [[520, 1320, 950], [1500, 2200, 950]], planks: row(8, 520, 100, { y: 930, hold: .5, kind: 'ice' }).concat(row(7, 1500, 100, { y: 930, hold: .42, kind: 'ice' })), dogs: [[300, 440], [420, 1410], [1350, 2320], [2200, 2660]] }],
   [3000, { ground: G(3000, [980, 1380]), water: [[980, 1380, 950]], slick: [[260, 980], [1380, 2060]], solids: [[2060, 2420, 520]], boxes: [{ x: 520, w: 110, h: 110, min: 300, max: 1100, kind: 'iceblock', water: { edge: 925, to: 1125, y: 938 } }, { x: 1520, w: 110, h: 110, min: 1430, max: 1950, kind: 'iceblock' }], dogs: [[300, 900], [800, 1980], [1800, 2840]] }],
@@ -299,9 +299,9 @@ WORLD('ice', { step: 'snow', fog: 'fog_ice', end: 'snow' }, [
   [2900, { ground: G(2900, [540, 2260]), water: [[540, 2260, 950]], tilts: [{ x: 750, y: 926, h: 150, hi: .22, bias: 0, kind: 'floe' }, { x: 1150, y: 926, h: 150, hi: .22, bias: 0, kind: 'floe' }, { x: 1560, y: 926, h: 160, hi: .22, bias: 0, kind: 'floe' }, { x: 1990, y: 926, h: 170, hi: .22, bias: 0, kind: 'floe' }], crows: [{ trig: 2300, x: 2620, y: 640 }], dogs: [[300, 470], [440, 2360], [2300, 2760]] }],
   [2900, { ground: G(2900, [2080, 2270]), slick: [[260, 1300]], boxes: [{ x: 460, w: 110, h: 110, min: 300, max: 1190, kind: 'iceblock' }, { x: 1010, w: 110, h: 110, min: 640, max: 1190, kind: 'iceblock' }], plates: [{ x: [1065, 1180] }, { x: [1185, 1300] }], links: [{ kind: 'door', look: 'stone', x: 1560, w: 56, by: [0, 1], all: 1 }], drops: [stal(1840, 1690, { kind: 'icicle', w: 76, h: 170, y: 214 })], dogs: [[260, 1420], [1300, 1980], [1900, 2760]] }],
   [3300, { ground: G(3300, [640, 1340], [1960, 2160]), water: [[640, 1340, 950]], planks: row(7, 640, 100, { y: 930, hold: .42, kind: 'ice' }), slick: [[1420, 1960], [2160, 2800]], winds: [{ x0: 1420, x1: 1940, p: 4.6, on: 1.7, o: 0, f: 240 }, { x0: 2200, x1: 2900, p: 4.6, on: 1.9, o: 1.4, f: 280 }], drops: [1640, 2420, 2600].map(x => ({ x, trig: x - 175, y: 214, w: 76, h: 170, kind: 'icicle', wait: .38 })), dogs: [[300, 560], [500, 1420], [1200, 2300], [1900, 3150]] }],
-  [3400, { // one block for the hole, one to stop against, one for the plate
-    ground: [[0, 1050, 930], [1050, 1162, 1040], [1162, 3400, 930]], slick: [[300, 2000]], solids: [[2000, 2030, 880]], boxes: [{ x: 400, w: 110, h: 110, min: 260, max: 1890, kind: 'iceblock', toss: 0 }, { x: 590, w: 110, h: 110, min: 260, max: 1890, kind: 'iceblock', toss: 0 }, { x: 780, w: 110, h: 110, min: 260, max: 1890, kind: 'iceblock', toss: 0 }],
-    plates: [{ x: [1775, 1888] }], links: [{ kind: 'door', look: 'stone', x: 2430, w: 56, by: [0] }], dogs: [[2050, 2700], [2600, 3200]] }],
+  [3400, { // on the ice a thing goes on until something stops it: one block for the hole, one to stop against, one for the plate, and all of them back the way he came
+    ground: [[0, 760, 930], [760, 872, 1040], [872, 3400, 930]], slick: [[298, 760], [758, 874], [872, 1760]], solids: [[272, 298, 896]], flaps: [1204, 1444, 1684].map(x => ({ x, lip: 1e4 })), boxes: [1090, 1330, 1570].map(x => ({ x, w: 110, h: 110, min: 298, max: x, kind: 'iceblock', toss: 0 })),
+    plates: [{ x: [440, 530] }], links: [{ kind: 'door', look: 'stone', x: 2430, w: 56, by: [0] }] }],
   [3600, { // fire against ice, and the wind against the fire
     ground: G(3600), fires: [{ x: 420, y: 930, burn: 27 }], winds: [{ x0: 770, x1: 1040, p: 5, on: 1.7, o: 0, f: 240 }, { x0: 1620, x1: 1960, p: 4.2, on: 3.7, o: 1, f: -240, wall: 1 }], links: [{ kind: 'door', look: 'icewall', x: 1250, w: 74, by: [], melt: 1.6, tall: 470 }, { kind: 'door', look: 'icewall', x: 2420, w: 74, by: [], melt: 1.8, tall: 470 }],
     boxes: [{ x: 1500, w: 110, h: 110, min: 1360, max: 2130, kind: 'cratebox' }], dogs: [[2300, 2800], [2700, 3380]] }],
@@ -312,7 +312,12 @@ WORLD('ice', { step: 'snow', fog: 'fog_ice', end: 'snow' }, [
   [4500, { // under the ice he is light, and heavy with a stone in his arms
     ground: G(4500), solids: [[420, 600, 800], [600, 800, 676], [800, 1000, 560], [3700, 3860, 560], [3860, 4020, 690], [4020, 4180, 810]],
     lakes: [{ x: 0, x0: 1000, x1: 3700, y: 560, thin: [[1160, 1590, [1, 0], 1], [3240, 3450]], ridge: [[1590, 1730, 411]], keels: [[1690, 1840, 690], [2222, 2256, 846, 'net']], boat: [2316, 2806], air: [[1890, 2040], [2880, 3030]], clear: [[2070, 2180]], stones: [[2134], [3345, 46]], trunk: [3345, 1, 1] }],
-    dogs: [[300, 900], [760, 1950], [1500, 2350], [2000, 2760], [2400, 3120], [3440, 3640], [3700, 4320]] }]
+    dogs: [[300, 900], [760, 1950], [1500, 2350], [2000, 2760], [2400, 3120], [3440, 3640], [3700, 4320]] }],
+  [3350, { // the ice bears him, and it bears the wolf behind him. But it forgets nothing
+    ground: G(3350, [760, 1560]), water: [[760, 1560, 950]], sheets: [{ x0: 760, x1: 1560 }], wolves: [{ trig: 1605, from: 280, to: 2640, bold: 1, road: [[-9999, 9999, 930]] }], boxes: [{ x: 1700, w: 110, h: 110, min: 1620, max: 2550, kind: 'iceblock' }], solids: [[2670, 2930, 520], [2930, 3080, 700]] }],
+  [4100, { // the mountain hears the bell. One block for the hole, one for the bell, and one for his own door
+    ground: [[0, 1250, 930], [1250, 1362, 1040], [1362, 1900, 930], [2560, 4100, 930]], slick: [[600, 1250], [1248, 1364], [1362, 1700]], slabs: [{ x0: 300, x1: 560, top: 700, bot: 790, kind: 'den' }], solids: [[1700, 1716, 896]], flaps: [{ x: 866, lip: 1e4 }, { x: 896 }, { x: 1076 }], hooks: [{ x: 1760, y: 560, len: 54, amp: 0, w: 1, kind: 'pull', pull: 1, rope: 1 }],
+    boxes: [{ x: 690, w: 110, h: 110, min: 562, max: 756, kind: 'iceblock' }, { x: 900, w: 110, h: 110, min: 896, max: 1590, kind: 'iceblock', toss: 0 }, { x: 1080, w: 110, h: 110, min: 1076, max: 1590, kind: 'iceblock', toss: 0 }], avalanches: [{ x: 1700, from: 3800, to: 60, a: [1900, 2560], b: [300, 556], rope: 0, v: 980, wait: .9 }] }]
 ]);
 
 // Inside the walls of the city. Between two rooms there is only the way the smoke goes; the dog is small enough for the mouse hole
