@@ -82,7 +82,7 @@ const UI = (() => {
   function release_(s, n) { loose.push(n); put('loose', loose); setTimeout(() => { if (!s.isConnected) return; s.classList.add('fall'); GAME.sound.play('chains', 1); iron([[60, .8, .7], [170, .6, 1], [290, .7, .8], [640, .8, .6], [760, .4, 1.1]]); setTimeout(() => { s.classList.remove('held', 'fall'); s.querySelector('.iron')?.remove(); }, 1500); }, 700); }
   const rattle = s => { s.classList.remove('rattle'); void s.offsetWidth; s.classList.add('rattle'); iron([[0, .7, .85], [90, .45, 1.2], [190, .55, 1], [330, .3, 1.3]]); };
   // the stage each big picture shows, if it is not the third one
-  const SPOT = { cave: 3, river: 5, clock: 12, ice: 6, forest: 0, swamp: 3, valley: 1, village: 5, street: 4, house: 1, under: 8, factory: 6, roofs: 6, snow: 3 };
+  const SPOT = { cave: 3, river: 5, clock: 12, ice: 6, forest: 0, swamp: 3, valley: 1, village: 5, street: 5, house: 1, under: 8, factory: 6, roofs: 7, snow: 3 };
   function gaze(n) { view = n; put('looked', 1); const d = Math.max(1, did(n)); to('look'); GAME.sound.play('gust', .3, .85); GAME.look(n, Math.min(SPOT[n] ?? 2, d - 1), d, over(n), () => $('#page.look')?.classList.add('live')); }
   const slide = i => { const r = $('.reel'); if (r) r.scrollTo({ left: Math.max(0, Math.min(ORDER.length - 1, i)) * r.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
   addEventListener('resize', () => { if (!open || open === 'look') return; const v = view; paint(true); view = v; });

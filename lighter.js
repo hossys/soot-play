@@ -32,7 +32,7 @@ const LIGHTER = W => { // W: what the game lends, as for the places in wonders.j
       else if (K.st === 14) { K.u = Math.max(0, K.u - dt / (UP * .6)); [K.px, K.py] = rung(K, c); if (!K.u) { K.py = FLOOR; go(K, 12); } }
       c = b.x + wide(b);
       // somebody takes the step away from under him
-      const up = K.st === 5 || (K.st === 4 || K.st === 6) && K.u > .5; if (up && abs(c - K.x) > 40) { K.ox = K.px - K.x; K.oy = K.py - HANG; K.av = Math.sign(c - K.x) * 1.5; K.a = 0; go(K, 9); K.vx = 70 * Math.sign(c - K.x); K.vy = -60; Snd.play('grab', .9 * far(K.x, 1300), .8); Snd.play('clank', .9 * far(K.x, 1300), .7); }
+      const up = K.st === 5 || (K.st === 4 || K.st === 6) && K.u > .5; if (up && abs(c - K.x) > 40) { K.ox = K.px - K.x; K.oy = K.py - HANG; K.av = Math.sign(c - K.x) * 1.5; K.a = 0; go(K, 9); K.vx = 70 * Math.sign(c - K.x); K.vy = -60; Snd.play('startle', 1 * far(K.x, 1600), rnd(.94, 1.02)); Snd.play('grab', .9 * far(K.x, 1300), .8); Snd.play('clank', .9 * far(K.x, 1300), .7); }
       if (up && alive && P.y < TOP + 60 && abs(P.x - c) < 100 && P.y > TOP - 90) die('hit', [P.x < K.px ? -300 : 300, -220], '', {});
       // the flame on his pole
       if (K.st < 9) { const [x, y] = tip(K); K.fx = near(K.fx, x, 14, dt); K.fy = near(K.fy, y, 14, dt); } else { K.vy += K.st === 9 ? 1500 * dt : 0; if (K.st === 9 && K.fk > 0) { K.fx += K.vx * dt; K.fy += K.vy * dt; if (K.fy > FLOOR - 8) { K.fy = FLOOR - 8; if (K.vy > 200) Snd.play('clank', .6 * far(K.fx, 1200), 1.4); K.vy = -abs(K.vy) * .2; } K.fk = Math.max(0, K.fk - dt / .5); } }
@@ -42,7 +42,7 @@ const LIGHTER = W => { // W: what the game lends, as for the places in wonders.j
   function go(K, s) { K.st = s; K.t = 0; if (s !== 7) K.n = 0; if (s === 7) { K.n = 0; K.dir = 1; } if (s < 4 && s) K.dir = -1; if (s === 8) K.dir = 1; }
   const walk = (K, to, dt) => { const d = to - K.px; K.v = near(K.v, Math.sign(d) * Math.min(PACE, abs(d) * 4 + 8), 9, dt); const m = clamp(K.v * dt, -abs(d), abs(d)); K.px += m; if (abs(K.v) > 14 && K.st !== 2) K.dir = Math.sign(K.v); };
   // he takes the step along with him, its wheels cry
-  function roll(K, b, dt) { const o = b.x; b.x += K.v * dt; K.px = b.x + b.w + HOLD; if (Math.floor(o / 58) !== Math.floor(b.x / 58)) Snd.play('creak', .5 * far(b.x, 1400), 1.7); }
+  function roll(K, b, dt) { const o = b.x; b.x += K.v * dt; K.px = b.x + b.w + HOLD; if (Math.floor(o / 170) !== Math.floor(b.x / 170)) Snd.play('creak', .35 * far(b.x, 1400), 1.7); }
   function hang(K, c, dt) { K.av += (-5.2 * sin(K.a) - .55 * K.av + .9 * sin(K.t * 5.1) * Math.exp(-K.t * .08)) * dt; K.a += K.av * dt; const q = Math.exp(-K.t * 13); K.px = K.x + sin(K.a) * 210 + K.ox * q; K.py = HANG + (1 - cos(K.a)) * -210 + K.oy * q; if (K.t < 7 && Math.floor((K.t - dt) * 1.4) !== Math.floor(K.t * 1.4)) Snd.play('cloth', .5 * far(K.x, 900), .8); if (K.t > .8 && abs(c - K.x) < 26) { K.u = 1; go(K, 14); return; } if (K.t > LONG) { K.vy = 0; K.v = K.av * 160; go(K, 10); } }
   // without a flame he sees badly, but he hears whoever took it from him
   function hunt(K, dt, alive) { if (K.n) { K.v = near(K.v, 0, 9, dt); K.px += K.v * dt; return; } const d = P.x - K.px, out = P.x > K.x1 - 20 || P.y < 640, to = out ? K.x1 - 46 : clamp(P.x, K.x0 - 700, K.x1 - 46); K.v = near(K.v, Math.sign(to - K.px) * Math.min(262, abs(to - K.px) * 5), 4, dt); K.px += K.v * dt; if (K.px > K.x1 - 46) { K.px = K.x1 - 46; K.v = 0; } if (abs(K.v) > 30) K.dir = Math.sign(K.v); if (alive && !out && abs(d) < 56 && FLOOR - P.y < 236) { K.dir = Math.sign(d) || 1; K.n = 1; Snd.play('cloth', 1, .8); die('hit', [300 * K.dir, -260], '', {}); } }
@@ -97,5 +97,7 @@ const LIGHTER = W => { // W: what the game lends, as for the places in wonders.j
       man(g, K); if (K.cap) { g.save(); g.translate(X(K.cap.x), Y(K.cap.y)); g.rotate(K.cap.a); g.fillStyle = INK; cap_(g, R); g.restore(); }
       /* light */ const fl = .93 + .07 * sin(S.t * 17) * sin(S.t * 5.3); if (K.fk > .02) add(() => { const k = K.fk * fl, x = X(K.fx), y = Y(K.fy); glow(K.fx, K.fy, 345, .62 * k); glow(K.fx, K.fy, 90, .8 * k); glow(K.fx, FLOOR + 12, 250, .30 * k, .10); g.globalAlpha = k; g.fillStyle = '#ffe9b0'; g.beginPath(); g.moveTo(x - 4.4, y + 1); g.quadraticCurveTo(x - 5, y - 9, x + 1.5 * sin(S.t * 13), y - 19 - 3 * sin(S.t * 21)); g.quadraticCurveTo(x + 5, y - 8, x + 4.4, y + 1); g.quadraticCurveTo(x, y + 5, x - 4.4, y + 1); g.fill(); g.globalAlpha = 1; });
       if (K.k > .02) add(() => { const k = K.k * (.95 + .05 * sin(S.t * 13 + K.x)), w = 461 * (WIDE + 14) / 164; g.globalAlpha = .84 * k; for (let i = 0; i < 2; i++) dr('fx_cone', X(K.x) - w / 2, Y(GAS - 8), w, 512); glow(K.x, GAS, 210, k); glow(K.x, GAS, 74, k); for (let i = 0; i < 4; i++) glow(K.x + sin(S.t * 1.3 + i * 2) * 8, 946 + i * 20, 170 - i * 18, k * (.5 - i * .08), .07); g.globalAlpha = 1; }); } }
-  return { rig, step, lit, back, front };
+  // how loud the wheels are: as loud as they are fast
+  let ox = null, ot = 0; function rolls() { const b = W.L.boxes.find(b => b.kind === 'steps'); if (!b) return 0; const v = ox === null || S.t <= ot ? 0 : abs(b.x - ox) / (S.t - ot); ox = b.x; ot = S.t; return v < 8 || v > 900 ? 0 : clamp(v / 120, .15, 1) * .9 * far(b.x, 1500); }
+  return { rig, step, lit, back, front, rolls };
 };

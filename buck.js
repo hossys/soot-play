@@ -12,7 +12,7 @@ const BUCK = W => { // W: what the game lends, as for the places in wonders.js
 
   // 0 it grazes, 1 it goes where it has room for a run, 2 it lowers its head and scrapes the ground, 3 it runs, 4 it has struck something and is dazed, 5 it ran past him and stops
   function step(dt, alive) { for (const K of W.L.bucks) { const b = stone(K), was = K.x, c = b.x + b.w / 2, side = K.x < c ? -1 : 1, face = side < 0 ? b.x : b.x + b.w, w = alive ? sees(K, b) : 'gone'; K.t += dt;
-      if (K.st === 0) { K.v = near(K.v, 0, 6, dt); if ((w === 'him' || w === 'stone') && abs(P.x - K.x) < (K.sight || 760)) { if (K.t > .5) go(K, 1); } else K.t = 0; }
+      if (K.st === 0) { K.v = near(K.v, 0, 6, dt); if ((w === 'him' || w === 'stone') && abs(P.x - K.x) < (K.sight || 760)) { if (K.t > .5) { go(K, 1); Snd.play('bleat', .9 * far(K.x, 1500), rnd(.84, .94)); } } else K.t = 0; }
       else if (K.st === 1) { let to = K.x, at = K.x + K.dir * 300;
         if (w === 'gone') { if (K.t > 3) go(K, 0); }
         else if (w === 'ledge') { to = Math.min(K.x0 + NOSE + 230, b.x - 104); at = K.x0; if (K.x < to && K.x > to - 110) to = K.x; }
@@ -23,7 +23,7 @@ const BUCK = W => { // W: what the game lends, as for the places in wonders.js
         else K.v = near(K.v, 0, 6, dt); }
       else if (K.st === 2) { K.v = near(K.v, 0, 8, dt); if (!K.what && w === 'him' && K.t < .55) { K.aim = P.x; K.dir = P.x < K.x ? -1 : 1; }
         if (K.t > .3 && Math.floor(K.t * 2.6) !== Math.floor((K.t - dt) * 2.6)) { Snd.play('step_earth', .7 * far(K.x, 1100), .6); if (!sim()) puff(K.x + K.dir * 34, FLOOR, .5); }
-        if (K.t > .1 && K.t - dt <= .1) Snd.play('whoosh', .5 * far(K.x, 1200), 1.15); if (K.t > 1) { go(K, 3); Snd.play('whoosh', .7 * far(K.x, 1200), .85); } }
+        if (K.t > .1 && K.t - dt <= .1) Snd.play('snort', .8 * far(K.x, 1300), rnd(.86, .96)); if (K.t > 1) { go(K, 3); Snd.play('snort', 1 * far(K.x, 1300), rnd(.74, .82)); } }
       else if (K.st === 3 || K.st === 5) { K.v = K.st === 3 ? clamp(K.v + K.dir * PUSH * dt, -FAST, FAST) : Math.sign(K.v) * Math.max(0, abs(K.v) - 1100 * dt); const n = K.x + K.dir * NOSE;
         if (K.dir > 0 ? K.x < c && n > b.x - 4 : K.x > c && n < b.x + b.w + 4) hit(K, b); else if (K.dir < 0 ? n < K.x0 + 4 : n > K.x1 - 4) wall(K); else if (K.st === 5) { if (abs(K.v) < 5) go(K, 1); } else if (!K.what && (K.x - K.aim) * K.dir > 230) go(K, 5);
         if (alive && K.st === 3 && abs(P.x - K.x - K.dir * 52) < 62 && P.y > FLOOR - 112 && abs(K.v) > 120) { Snd.play('hit', 1, .8); die('hit', [K.dir * 540, -400], 'blow', { spin: 7 }); go(K, 5); } }
@@ -33,13 +33,13 @@ const BUCK = W => { // W: what the game lends, as for the places in wonders.js
       const u = b.vx || 0; if (alive && abs(u) > 170 && P.y > b.top + 30 && (u > 0 ? P.x > b.x + b.w - 10 && P.x < b.x + b.w + 34 : P.x < b.x + 10 && P.x > b.x - 34)) die('hit', [Math.sign(u) * 420, -200], 'crush', { by: b });
       if (abs(u) > 40 && Math.floor(b.x / 30) !== Math.floor((b.px ?? b.x) / 30)) { Snd.play('rumble', .35 * far(c, 1200), 1.2); if (!sim()) puff(b.x + (u > 0 ? 8 : b.w - 8), FLOOR, .6); } b.px = b.x;
       const l = K.st === 3 || K.st === 5 && abs(K.v) > 240 ? 150 : 74, o = K.ph; K.ph += abs(K.x - was) / l;
-      if (Math.floor(o) !== Math.floor(K.ph)) { Snd.play('step_earth', (K.st === 3 ? 1 : .55) * far(K.x, 1300), rnd(.62, .74)); if (K.st === 3 && !sim()) { puff(K.x - K.dir * 60, FLOOR, .5); S.shake = Math.max(S.shake, .05 * far(K.x, 700)); } } } }
+      if (Math.floor(o) !== Math.floor(K.ph)) { Snd.play('hoof', (K.st === 3 ? 1 : .5) * far(K.x, 1300), rnd(.84, 1.12)); if (K.st === 3 && !sim()) { puff(K.x - K.dir * 60, FLOOR, .5); S.shake = Math.max(S.shake, .05 * far(K.x, 700)); } } } }
   // horns against stone. It gives way as far as the run was fast
   function hit(K, b) { const s = clamp(abs(K.v) / FAST, 0, 1), room = K.dir > 0 ? b.max - b.x : b.x - b.min; if (s > .3 && room > 3) { b.vx = K.dir * lerp(200, 660, s); b.glide = 570; b.lean = K.dir; }
-    Snd.play('boulder', far(K.x, 1500), .75); Snd.play('hit', .9 * far(K.x, 1300), .55); if (!sim()) { S.shake = Math.max(S.shake, .45 * s * far(K.x, 1200)); for (let i = 0; i < 5; i++) puff(b.x + (K.dir > 0 ? 0 : b.w) + rnd(-10, 10), FLOOR - rnd(0, 120), rnd(.3, .6)); } K.v = -K.dir * 130; K.what = 1; if (P.on === b && P.ground && s > .3 && room > 3) jolt(K.dir); go(K, 4); }
+    Snd.play('horns', far(K.x, 1700), rnd(.92, 1.04)); if (s > .3 && room > 3) Snd.play('boulder', .55 * far(K.x, 1500), .75); if (!sim()) { S.shake = Math.max(S.shake, .45 * s * far(K.x, 1200)); for (let i = 0; i < 5; i++) puff(b.x + (K.dir > 0 ? 0 : b.w) + rnd(-10, 10), FLOOR - rnd(0, 120), rnd(.3, .6)); } K.v = -K.dir * 130; K.what = 1; if (P.on === b && P.ground && s > .3 && room > 3) jolt(K.dir); go(K, 4); }
   // what he stands on is knocked away from under him: his knees give, and the rest of him comes after
   function jolt(d) { P.squash = Math.max(P.squash || 0, .2); P.pull = -d * P.dir; }
-  function wall(K) { const s = clamp(abs(K.v) / FAST, 0, 1); Snd.play('boulder', .9 * far(K.x, 1500), .95); Snd.play('hit', .8 * far(K.x, 1300), .5); if (!sim()) { S.shake = Math.max(S.shake, .4 * s * far(K.x, 1100)); for (let i = 0; i < 6; i++) puff(K.x + K.dir * NOSE, FLOOR - rnd(10, 220), rnd(.3, .6)); } K.v = -K.dir * 140; K.what = 2; go(K, 4); }
+  function wall(K) { const s = clamp(abs(K.v) / FAST, 0, 1); Snd.play('horns', .95 * far(K.x, 1700), rnd(.82, .90)); if (!sim()) { S.shake = Math.max(S.shake, .4 * s * far(K.x, 1100)); for (let i = 0; i < 6; i++) puff(K.x + K.dir * NOSE, FLOOR - rnd(10, 220), rnd(.3, .6)); } K.v = -K.dir * 140; K.what = 2; go(K, 4); }
 
   // on its way to the other side it goes round behind the stone: there it is drawn first
   const gap = K => { const b = stone(K); return !K.what ? abs(P.x - K.x) - 60 : (K.what === 1 ? K.dir > 0 ? b.x - K.x : K.x - b.x - b.w : K.dir < 0 ? K.x - K.x0 : K.x1 - K.x) - NOSE; };
