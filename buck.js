@@ -30,7 +30,7 @@ const BUCK = W => { // W: what the game lends, as for the places in wonders.js
       else if (K.st === 4) { K.v = near(K.v, 0, 5, dt); if (K.t > (K.what === 2 ? 2.7 : 2.1)) go(K, 1); }
       K.x = clamp(K.x + K.v * dt, K.x0 + NOSE - 6, K.x1 - NOSE + 6);
       // the stone on its way: who stands before it is run over
-      const u = b.vx || 0; if (alive && abs(u) > 170 && P.y > b.top + 30 && (u > 0 ? P.x > b.x + b.w - 10 && P.x < b.x + b.w + 34 : P.x < b.x + 10 && P.x > b.x - 34)) die('hit', [Math.sign(u) * 420, -200], 'crush', { by: b });
+      const u = b.vx || 0; if (alive && abs(u) > 170 && P.y > b.top + 30 && (u > 0 ? P.x > b.x + b.w - 10 && P.x < b.x + b.w + 34 : P.x < b.x + 10 && P.x > b.x - 34)) die('hit', [Math.sign(u) * 520, -300], 'blow', { spin: Math.sign(u) * 5 });
       if (abs(u) > 40 && Math.floor(b.x / 30) !== Math.floor((b.px ?? b.x) / 30)) { Snd.play('rumble', .35 * far(c, 1200), 1.2); if (!sim()) puff(b.x + (u > 0 ? 8 : b.w - 8), FLOOR, .6); } b.px = b.x;
       const l = K.st === 3 || K.st === 5 && abs(K.v) > 240 ? 150 : 74, o = K.ph; K.ph += abs(K.x - was) / l;
       if (Math.floor(o) !== Math.floor(K.ph)) { Snd.play('hoof', (K.st === 3 ? 1 : .5) * far(K.x, 1300), rnd(.84, 1.12)); if (K.st === 3 && !sim()) { puff(K.x - K.dir * 60, FLOOR, .5); S.shake = Math.max(S.shake, .05 * far(K.x, 700)); } } } }
