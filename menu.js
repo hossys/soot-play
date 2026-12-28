@@ -6,6 +6,8 @@ const UI = (() => {
   const LAST = ORDER[ORDER.length - 1];
   // How far he has been is kept chapter by chapter, by name, so that an update may put a new chapter anywhere without anyone losing his place.
   let done = get('done'); if (!done) { done = {}; const OLD = { forest: 13, swamp: 11, valley: 11, village: 11, street: 10, house: 5, under: 12, factory: 12, roofs: 10, snow: 5 }, r = get('reach') ?? (get('save') ? 100 : 0); let f = 0; for (const n in OLD) { if (r > f) done[n] = Math.min(OLD[n], r - f); f += OLD[n]; } put('done', done); }
+  // test versions of the app: every chapter is open from the first start. Who erases his progress begins like anybody else
+  if (window.TRIAL && !get('trial')) { put('trial', 1); put('rev', { ...REV }); for (const n in COUNT) done[n] = COUNT[n]; put('done', done); }
   const later = n => ORDER.slice(ORDER.indexOf(n) + 1).some(q => did(q)), did = n => Math.min(COUNT[n], done[n] || 0), free = n => n === ORDER[0] || did(n) > 0 || later(n), unseen = n => did(n) < COUNT[n] && later(n);
   // a chapter that was made anew says so to those who know the old one, until they have been in it again
   let rev = get('rev'); if (!rev) put('rev', rev = Object.keys(done).length ? {} : { ...REV }); const remade = n => REV[n] > (rev[n] || 0) && later(n), fresh_ = n => unseen(n) || remade(n);
