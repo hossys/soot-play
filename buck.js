@@ -12,7 +12,7 @@ const BUCK = W => { // W: what the game lends, as for the places in wonders.js
 
   // 0 it grazes, 1 it goes where it has room for a run, 2 it lowers its head and scrapes the ground, 3 it runs, 4 it has struck something and is dazed, 5 it ran past him and stops
   function step(dt, alive) { for (const K of W.L.bucks) { const b = stone(K), was = K.x, c = b.x + b.w / 2, side = K.x < c ? -1 : 1, face = side < 0 ? b.x : b.x + b.w, w = alive ? sees(K, b) : 'gone'; K.t += dt;
-      if (K.st === 0) { K.v = near(K.v, 0, 6, dt); if ((w === 'him' || w === 'stone') && abs(P.x - K.x) < (K.sight || 760)) { if (K.t > .5) { go(K, 1); Snd.play('bleat', .9 * far(K.x, 1500), rnd(.84, .94)); } } else K.t = 0; }
+      if (K.st === 0) { K.v = near(K.v, 0, 6, dt); if ((w === 'him' || w === 'stone' || w === 'ledge') && abs(P.x - K.x) < (K.sight || 760)) { if (K.t > .5) { go(K, 1); Snd.play('bleat', .9 * far(K.x, 1500), rnd(.84, .94)); } } else K.t = 0; }
       else if (K.st === 1) { let to = K.x, at = K.x + K.dir * 300;
         if (w === 'gone') { if (K.t > 3) go(K, 0); }
         else if (w === 'ledge') { to = Math.min(K.x0 + NOSE + 230, b.x - 104); at = K.x0; if (K.x < to && K.x > to - 110) to = K.x; }

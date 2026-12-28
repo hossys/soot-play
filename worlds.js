@@ -57,7 +57,7 @@ WORLD.more('valley', 9030, [
     ground: [[0, 1560, 930], [1560, 1672, 1078], [1672, 3300, 930]], thorns: [[1564, 1668, 1078]], slabs: [{ x0: 170, x1: 620, top: 560, bot: 604, kind: 'loft' }], boxes: [{ x: 900, w: 100, h: 60, min: 700, max: 1800, kind: 'slab', toss: 6 }], hooks: [{ x: 2290, y: 120, len: 470, amp: 0, w: 1, kind: 'pull', pull: 1 }], plates: [{ hook: 0 }, { roll: 0 }],
     rolls: [{ by: 0, x0: 500, y0: 460, x1: 620, to: 2430, v: 295, r: 100, wait: .5, kind: 'rock' }], links: [{ kind: 'door', look: 'wreck', x: 2550, w: 60, by: [1], tall: 440 }], dogs: [[260, 1250], [2500, 2900], [2800, 3160]] }],
   [2860, { // what is too heavy for him is not too heavy for everybody. Whoever pushes, pushes away from where he stands
-    view: 1400, ground: G(2860), solids: [[150, 460, 690], [1950, 2130, 460], [2130, 2390, 700]], boxes: [{ x: 1000, w: 150, h: 150, min: 800, max: 1797, kind: 'crag', mass: 1, flat: 1 }], bucks: [{ home: 1470, x0: 460, x1: 1950 }], dogs: [] }]
+    view: 1400, ground: G(2860), solids: [[150, 460, 690], [1950, 2130, 460], [2130, 2390, 700]], boxes: [{ x: 1480, w: 150, h: 150, min: 800, max: 1797, kind: 'crag', mass: 1, flat: 1 }], bucks: [{ home: 980, x0: 460, x1: 1950 }], dogs: [] }]
 ], 930, { rev: 1, into: { 0: [5825, 200], 2: [7020, 200] } });
 
 WORLD.more('factory', 8940, [
