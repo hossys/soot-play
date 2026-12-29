@@ -10,7 +10,7 @@ const UPSTAIRS = W => { // W: what the game lends, as for the places in wonders.
   function noise(K, x, loud) { if (K.st > 5 || Math.abs(x - K.x) > loud) return; K.go = clamp(x, K.x0 + 70, K.x1 - 70); if (K.st === 0) { K.st = 1; K.t = 0; Snd.play('grunt', .9 * Math.max(.4, far(K.x, 1700)), rnd(.84, .95)); } else if (K.st > 3) { K.st = 2; K.t = 0; } }
   const stand = K => { const d = K.aim - K.x > 0 ? 1 : K.aim - K.x < 0 ? -1 : K.dir; return [clamp(K.aim - REACH * d, K.x0 + 40, K.x1 - 40), d]; };
 
-  function step(dt, alive) { for (const K of W.L.giants) { hear(K); act(K, dt, alive); W.L.ground = K.st > 5 && K.fy > FLOOR - K.y - 60 ? G1 : G0; if (!sim()) looks(K, dt); } }
+  function step(dt, alive) { for (const K of W.L.giants) { hear(K); act(K, dt, alive); if (!(W.L.rot && W.L.rot.st === 2)) W.L.ground = K.st > 5 && K.fy > FLOOR - K.y - 60 ? G1 : G0; if (!sim()) looks(K, dt); } }
   function hear(K) { const i = K.bells.findIndex(q => P.state === 'hang' && P.hook === W.L.hooks[q.hook]); if (i >= 0 && i !== K.rang) { K.bells[i].r = 1; Snd.play('smallbell', .9 * Math.max(.35, far(K.bells[i].x, 1700)), i ? 1.12 : .94); noise(K, K.bells[i].x, 1e9); } K.rang = i; for (const q of K.bells) q.r = Math.max(0, (q.r || 0) - 1 / 150); const c = chest(K); if (c) { if (Math.abs(c.x - K.bx) > .4 && !c.fall) noise(K, P.x, 620); K.bx = c.x; } }
   function act(K, dt, alive) { K.t += dt; const was = K.x;
     if (K.st === 1) { if (K.t > .95) { K.st = 2; K.t = 0; } }
