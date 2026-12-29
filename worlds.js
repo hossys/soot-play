@@ -347,7 +347,7 @@ WORLD('ice', { step: 'snow', fog: 'fog_ice', end: 'snow', rev: 1, order: [0, 10,
     ground: G(3350, [760, 1560]), water: [[760, 1560, 950]], sheets: [{ x0: 760, x1: 1560 }], wolves: [{ trig: 1605, from: 280, to: 2640, bold: 1, road: [[-9999, 9999, 930]] }], boxes: [{ x: 1700, w: 110, h: 110, min: 1620, max: 2550, kind: 'iceblock' }], solids: [[2670, 2930, 520], [2930, 3080, 700]] }],
   [4100, { // the mountain hears the bell. One block for the hole, one for the bell, and one for his own door
     ground: [[0, 1250, 930], [1250, 1362, 1040], [1362, 1900, 930], [2560, 4100, 930]], slick: [[600, 1250], [1248, 1364], [1362, 1700]], slabs: [{ x0: 300, x1: 560, top: 700, bot: 790, kind: 'den' }], solids: [[1700, 1716, 896]], flaps: [{ x: 866, lip: 1e4 }, { x: 896 }, { x: 1076 }], hooks: [{ x: 1760, y: 560, len: 54, amp: 0, w: 1, kind: 'pull', pull: 1, rope: 1 }],
-    boxes: [{ x: 690, w: 110, h: 110, min: 562, max: 756, kind: 'iceblock' }, { x: 900, w: 110, h: 110, min: 896, max: 1590, kind: 'iceblock', toss: 0 }, { x: 1080, w: 110, h: 110, min: 1076, max: 1590, kind: 'iceblock', toss: 0 }], avalanches: [{ x: 1700, from: 3800, to: 60, a: [1900, 2560], b: [300, 556], rope: 0, v: 980, wait: .9 }] }]
+    boxes: [{ x: 690, w: 110, h: 110, min: 562, max: 756, kind: 'iceblock' }, { x: 900, w: 110, h: 110, min: 896, max: 1590, kind: 'iceblock', toss: 0 }, { x: 1080, w: 110, h: 110, min: 1076, max: 1590, kind: 'iceblock', toss: 0 }], avalanches: [{ x: 1700, from: 3800, to: -1050, a: [1900, 2560], b: [300, 556], rope: 0, v: 980, wait: .9 }] }]
 ]);
 
 // Inside the walls of the city. Between two rooms there is only the way the smoke goes; the dog is small enough for the mouse hole
